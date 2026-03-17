@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: tms-base
+  profiles:
+    active: test
+  cloud:
+    nacos:
+      server-addr: 172.16.113.20:8848
+      config:
+        server-addr: ${spring.cloud.nacos.server-addr}
+        group: TMS
+        namespace: tms-test
+        file-extension: yaml
+        enabled: true
+        username: nacos
+        password: nacos
+      discovery:
+        server-addr: ${spring.cloud.nacos.server-addr}
+        group: TMS
+        namespace: tms-test
+        enabled: true
+        username: nacos
+        password: nacos
+  config:
+    import:
+      - optional:nacos:common?group=TMS&namespace=tms-test
+      - optional:nacos:tms-base?group=TMS&namespace=tms-test

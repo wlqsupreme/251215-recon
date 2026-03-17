@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.base.mapper.BaseOverseaSkuMappingMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.base.domain.entity.BaseOverseaSkuMapping">
+        <id column="id" property="id" />
+        <result column="item" property="item" />
+        <result column="model" property="model" />
+        <result column="overseas_sku" property="overseasSku" />
+        <result column="mapping_status" property="mappingStatus" />
+        <result column="data_source" property="dataSource" />
+        <result column="created_time" property="createdTime" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_time" property="updatedTime" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="source_created_time" property="sourceCreatedTime" />
+        <result column="source_updated_time" property="sourceUpdatedTime" />
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        id, item, model, overseas_sku, mapping_status, data_source,
+        created_time, created_by, updated_time, updated_by,
+        source_created_time, source_updated_time
+    </sql>
+
+    <!-- 根据海外仓SKU列表批量查询映射关系 -->
+    <select id="selectByOverseasSkus" resultMap="BaseResultMap">
+        SELECT 
+            <include refid="Base_Column_List"/>
+        FROM base_oversea_sku_mapping
+        WHERE mapping_status = 1
+          AND overseas_sku IN
+          <foreach collection="overseasSkus" item="overseasSku" open="(" separator="," close=")">
+              #{overseasSku}
+          </foreach>
+    </select>
+
+    <!-- 根据Item列表批量查询映射关系 -->
+    <select id="selectByItems" resultMap="BaseResultMap">
+        SELECT 
+            <include refid="Base_Column_List"/>
+        FROM base_oversea_sku_mapping
+        WHERE mapping_status = 1
+          AND item IN
+          <foreach collection="items" item="item" open="(" separator="," close=")">
+              #{item}
+          </foreach>
+    </select>
+
+</mapper>

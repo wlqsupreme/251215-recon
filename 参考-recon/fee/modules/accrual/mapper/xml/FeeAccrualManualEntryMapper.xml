@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.accrual.mapper.FeeAccrualManualEntryMapper">
+
+    <sql id="ManualEntryQueryWhere">
+        <if test="req != null">
+            <if test="req.billingDateStart != null and req.billingDateStart != ''">
+                AND <![CDATA[e.billing_date >= #{req.billingDateStart}]]>
+            </if>
+            <if test="req.billingDateEnd != null and req.billingDateEnd != ''">
+                AND <![CDATA[e.billing_date <= #{req.billingDateEnd}]]>
+            </if>
+            <if test="req.createdTimeStart != null and req.createdTimeStart != ''">
+                AND <![CDATA[e.created_time >= #{req.createdTimeStart}]]>
+            </if>
+            <if test="req.createdTimeEnd != null and req.createdTimeEnd != ''">
+                AND <![CDATA[e.created_time <= #{req.createdTimeEnd}]]>
+            </if>
+            <if test="req.warehouseCodes != null and req.warehouseCodes.size > 0">
+                AND e.warehouse_code IN
+                <foreach collection="req.warehouseCodes" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.channels != null and req.channels.size > 0">
+                AND e.channel IN
+                <foreach collection="req.channels" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.bizTypeLevelList != null and req.bizTypeLevelList.size > 0">
+                AND ( (e.biz_type_level3 IN
+                <foreach collection="req.bizTypeLevelList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                )
+                OR (e.biz_type_level2 IN
+                <foreach collection="req.bizTypeLevelList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                )
+                OR (e.biz_type_level1 IN
+                <foreach collection="req.bizTypeLevelList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                ))
+            </if>
+            <if test="req.feeTypeLevelList != null and req.feeTypeLevelList.size > 0">
+                AND ( (d.fee_type_level3 IN
+                <foreach collection="req.feeTypeLevelList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                )
+                OR (d.fee_type_level2 IN
+                <foreach collection="req.feeTypeLevelList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                )
+                OR (d.fee_type_level1 IN
+                <foreach collection="req.feeTypeLevelList" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                ))
+            </if>
+            <if test="req.countries != null and req.countries.size > 0">
+                AND e.country IN
+                <foreach collection="req.countries" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.currencies != null and req.currencies.size > 0">
+                AND e.currency IN
+                <foreach collection="req.currencies" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.storeCodes != null and req.storeCodes.size > 0">
+                AND e.store_code IN
+                <foreach collection="req.storeCodes" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.entryNos != null and req.entryNos.size > 0">
+                AND e.entry_no IN
+                <foreach collection="req.entryNos" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.outboundNos != null and req.outboundNos.size > 0">
+                AND e.system_outbound_no IN
+                <foreach collection="req.outboundNos" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.overseasOrderNos != null and req.overseasOrderNos.size > 0">
+                AND e.overseas_order_no IN
+                <foreach collection="req.overseasOrderNos" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.platformOrderNos != null and req.platformOrderNos.size > 0">
+                AND e.platform_order_no IN
+                <foreach collection="req.platformOrderNos" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.isa != null and req.isa.size > 0">
+                AND e.isa IN
+                <foreach collection="req.isa" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.accrualFlag != null and req.accrualFlag != ''">
+                AND e.accrual_flag = #{req.accrualFlag}
+            </if>
+            <if test="req.createdBys != null and req.createdBys.size > 0">
+                AND e.created_by IN
+                <foreach collection="req.createdBys" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.overseasSkus != null and req.overseasSkus.size > 0">
+                AND d.overseas_sku IN
+                <foreach collection="req.overseasSkus" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.itemCodes != null and req.itemCodes.size > 0">
+                AND d.item_code IN
+                <foreach collection="req.itemCodes" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="req.models != null and req.models.size > 0">
+                AND d.model IN
+                <foreach collection="req.models" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </if>
+    </sql>
+
+    <select id="selectManualEntryPage" resultType="org.bsq.tms.fee.modules.accrual.domain.vo.ManualEntryListVO">
+        SELECT
+        e.entry_id,
+        e.entry_no,
+        e.billing_date,
+        e.accrual_month,
+        e.warehouse_code,
+        e.country,
+        e.currency,
+        ch.channel_name channel,
+        e.store_code,
+        e.system_outbound_no,
+        e.overseas_order_no,
+        e.platform_order_no,
+        e.isa,
+        e.accrual_flag,
+        e.invalid_flag,
+        e.total_amount,
+        e.created_by,
+        e.created_time,
+        COUNT(DISTINCT d.detail_id) AS detail_count,
+        CASE WHEN MAX(CASE WHEN a.file_id IS NOT NULL THEN 1 ELSE 0 END) = 1 THEN 1 ELSE 0 END AS attachment_flag
+        FROM fee_accrual_manual_entry e
+            LEFT JOIN fee_accrual_manual_entry_detail d ON d.entry_id = e.entry_id
+            LEFT JOIN fee_accrual_manual_entry_attachment a ON a.detail_id = d.detail_id
+            LEFT JOIN base_platform_channel ch ON e.channel = ch.channel_code
+        <where>
+            <include refid="ManualEntryQueryWhere"/>
+        </where>
+        GROUP BY e.entry_id
+        <if test="orderColumn != null and orderColumn != ''">
+            ORDER BY ${orderColumn} ${orderType}
+        </if>
+    </select>
+
+    <select id="selectMaxEntryNo" resultType="java.lang.String">
+        SELECT entry_no
+        FROM fee_accrual_manual_entry
+        WHERE entry_no LIKE CONCAT(#{prefix}, '%')
+        ORDER BY entry_no DESC
+        LIMIT 1
+        FOR UPDATE
+    </select>
+
+    <select id="selectManualEntryIds" resultType="java.lang.Long">
+        SELECT DISTINCT e.entry_id
+        FROM fee_accrual_manual_entry e
+                 LEFT JOIN fee_accrual_manual_entry_detail d ON d.entry_id = e.entry_id
+        <where>
+            <include refid="ManualEntryQueryWhere"/>
+        </where>
+        GROUP BY e.entry_id
+        ORDER BY e.billing_date DESC
+    </select>
+
+    <select id="queryCountByCategoryCode" resultType="java.lang.Integer">
+        select count(*) from fee_accrual_manual_entry
+        <where>
+            <if test="codeOne != null and codeOne != ''">
+                AND biz_type_level1 = #{codeOne}
+            </if>
+            <if test="codeTwo != null and codeTwo != ''">
+                AND biz_type_level2 = #{codeTwo}
+            </if>
+            <if test="codeThree != null and codeThree != ''">
+                AND biz_type_level3 = #{codeThree}
+            </if>
+        </where>
+    </select>
+</mapper>

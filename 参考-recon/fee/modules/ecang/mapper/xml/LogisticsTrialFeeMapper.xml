@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.ecang.mapper.LogisticsTrialFeeMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.ecang.domain.entity.LogisticsTrialFee">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="trial_calculation_id" property="trialCalculationId" jdbcType="BIGINT"/>
+        <result column="request_batch_no" property="requestBatchNo" jdbcType="VARCHAR"/>
+        <result column="product_code" property="productCode" jdbcType="VARCHAR"/>
+        <result column="expense_type" property="expenseType" jdbcType="VARCHAR"/>
+        <result column="expense_type_dict_text" property="expenseTypeDictText" jdbcType="VARCHAR"/>
+        <result column="expense_amount" property="expenseAmount" jdbcType="DECIMAL"/>
+        <result column="rmb_amount" property="rmbAmount" jdbcType="DECIMAL"/>
+        <result column="currency_code" property="currencyCode" jdbcType="VARCHAR"/>
+        <result column="currency_rate" property="currencyRate" jdbcType="DECIMAL"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="updated_time" property="updatedTime" jdbcType="TIMESTAMP"/>
+        <result column="is_deleted" property="isDeleted" jdbcType="INTEGER"/>
+        <result column="created_by" property="createdBy" jdbcType="VARCHAR" />
+        <result column="updated_by" property="updatedBy" jdbcType="VARCHAR" />
+    </resultMap>
+
+    <!-- 批量插入 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO tms_logistics_trial_fee (
+            trial_calculation_id, request_batch_no, product_code, expense_type, unit_price,
+            expense_type_dict_text, expense_amount, rmb_amount, currency_code,
+            currency_rate, created_time, updated_time, is_deleted, created_by, updated_by
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.trialCalculationId}, #{item.requestBatchNo}, #{item.productCode}, #{item.expenseType},#{item.unitPrice},
+                #{item.expenseTypeDictText}, #{item.expenseAmount}, #{item.rmbAmount}, #{item.currencyCode},
+                #{item.currencyRate}, #{item.createdTime}, #{item.updatedTime}, 0, #{item.createdBy}, #{item.updatedBy}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 根据试算结果ID查询 -->
+    <select id="selectByTrialCalculationId" resultMap="BaseResultMap">
+        SELECT *
+        FROM tms_logistics_trial_fee
+        WHERE trial_calculation_id = #{trialCalculationId}
+          AND deleted = 0
+        ORDER BY id
+    </select>
+
+    <!-- 根据批次号查询 -->
+    <select id="selectByBatchNo" resultMap="BaseResultMap">
+        SELECT *
+        FROM tms_logistics_trial_fee
+        WHERE request_batch_no = #{requestBatchNo}
+          AND deleted = 0
+        ORDER BY trial_calculation_id, id
+    </select>
+
+</mapper>
+

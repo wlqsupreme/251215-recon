@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.base.mapper.BaseBestqiSupplierBindEcMapper">
+
+    <!-- 根据倍思奇服务商code查询易仓服务商sp_code (SQL 1) -->
+    <select id="selectVendorMappings" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.VendorMappingDTO">
+        SELECT
+            bind.id        AS bindId,
+            ec.id          AS ecSupplierId,
+            bq.id          AS bestqiSupplierId,
+            ec.sp_code     AS ecVendorCode,
+            ec.sp_name     AS ecVendorName,
+            bq.code        AS bestqiVendorCode,
+            bq.short_name  AS bestqiVendorName
+        FROM base_bestqi_supplier bq
+        INNER JOIN base_bestqi_supplier_bind_ec bind ON bind.bestqi_suppliper_id = bq.id AND bind.is_deleted = 0
+        INNER JOIN base_supplier ec ON ec.id = bind.base_supplier_id AND ec.is_deleted = 0 AND ec.status = 1
+        WHERE bq.is_inactive = 'F'
+          AND bq.is_deleted = 0
+        <if test="vendorCodes != null and vendorCodes.size() > 0">
+            AND bq.code IN
+            <foreach collection="vendorCodes" item="code" open="(" close=")" separator=",">
+                #{code}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="selectVendorMappingsByBestqiIds" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.VendorMappingDTO">
+        SELECT
+            bind.id        AS bindId,
+            ec.id          AS ecSupplierId,
+            bq.id          AS bestqiSupplierId,
+            ec.sp_code     AS ecVendorCode,
+            ec.sp_name     AS ecVendorName,
+            bq.code        AS bestqiVendorCode,
+            bq.short_name  AS bestqiVendorName
+        FROM base_bestqi_supplier_bind_ec bind
+        LEFT JOIN base_supplier ec ON ec.id = bind.base_supplier_id AND ec.is_deleted = 0 AND ec.status = 1
+        LEFT JOIN base_bestqi_supplier bq ON bq.id = bind.bestqi_suppliper_id AND bq.is_deleted = 0
+        WHERE bind.is_deleted = 0
+        <if test="bestqiSupplierIds != null and bestqiSupplierIds.size() > 0">
+            AND bq.id IN
+            <foreach collection="bestqiSupplierIds" item="id" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+
+    <!-- 根据short_name批量查询服务商映射（包含vendor_code和sp_code） -->
+    <select id="selectVendorMappingsByShortNames" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.VendorMappingDTO">
+        SELECT
+            bq.short_name  AS bestqiVendorName,
+            bq.code        AS bestqiVendorCode,
+            ec.sp_code     AS ecVendorCode
+        FROM base_bestqi_supplier bq
+        INNER JOIN base_bestqi_supplier_bind_ec bind ON bind.bestqi_suppliper_id = bq.id AND bind.is_deleted = 0
+        INNER JOIN base_supplier ec ON ec.id = bind.base_supplier_id AND ec.is_deleted = 0 AND ec.status = 1
+        WHERE bq.is_inactive = 'F'
+          AND bq.is_deleted = 0
+        <if test="shortNames != null and shortNames.size() > 0">
+            AND bq.short_name IN
+            <foreach collection="shortNames" item="name" open="(" close=")" separator=",">
+                #{name}
+            </foreach>
+        </if>
+    </select>
+
+    <!-- 根据易仓服务商sp_code查询倍思奇服务商 (SQL 2) -->
+    <select id="selectVendorMappingsBySpCodes" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.VendorMappingDTO">
+        SELECT
+            ec.sp_code     AS ecVendorCode,
+            ec.sp_name     AS ecVendorName,
+            bq.short_name  AS bestqiVendorName,
+            bq.code        AS bestqiVendorCode
+        FROM base_supplier ec
+        INNER JOIN base_bestqi_supplier_bind_ec bind ON bind.base_supplier_id = ec.id AND bind.is_deleted = 0
+        INNER JOIN base_bestqi_supplier bq ON bq.id = bind.bestqi_suppliper_id AND bq.is_inactive = 'F' AND bq.is_deleted = 0
+        WHERE ec.is_deleted = 0
+          AND ec.status = 1
+        <if test="spCodes != null and spCodes.size() > 0">
+            AND ec.sp_code IN
+            <foreach collection="spCodes" item="code" open="(" close=")" separator=",">
+                #{code}
+            </foreach>
+        </if>
+    </select>
+
+</mapper>
+
+

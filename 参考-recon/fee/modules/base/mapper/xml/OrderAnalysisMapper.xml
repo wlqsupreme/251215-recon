@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.base.mapper.OrderAnalysisMapper">
+
+    <!-- 订单总表查询结果映射 -->
+    <resultMap id="OrderAnalysisSummaryResultMap" type="org.bsq.tms.fee.modules.base.domain.vo.OrderAnalysisSummaryVO">
+        <result column="source_order_analysis_id" property="sourceOrderAnalysisId"/>
+        <result column="platform_order_no" property="platformOrderNo"/>
+        <result column="order_code" property="orderCode"/>
+        <result column="warehouse_order_code" property="warehouseOrderCode"/>
+        <result column="platform_paid_date" property="platformPaidDate"/>
+        <result column="verify_date" property="verifyDate"/>
+        <result column="platform" property="platform"/>
+        <result column="warehouse_code" property="warehouseCode"/>
+        <result column="shipping_method" property="shippingMethod"/>
+        <result column="model" property="model"/>
+        <result column="postal_code" property="postalCode"/>
+        <result column="postal_code_prefix" property="postalCodePrefix"/>
+        <result column="price_ship_fee" property="priceShipFee"/>
+        <result column="price_currency_code" property="priceCurrencyCode"/>
+        <result column="price_basic_fee" property="priceBasicFee"/>
+        <result column="price_other_fee" property="priceOtherFee"/>
+        <result column="price_operating_fee" property="priceOperatingFee"/>
+        <result column="detail_id" property="detailId"/>
+        <result column="overseas_warehouse_sku" property="overseasWarehouseSku"/>
+        <result column="item" property="item"/>
+        <result column="qty" property="qty"/>
+        <result column="inner_box_gross_weight" property="innerBoxGrossWeight"/>
+        <result column="inner_box_height" property="innerBoxHeight"/>
+        <result column="inner_box_wide" property="innerBoxWide"/>
+        <result column="inner_box_long" property="innerBoxLong"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 订单明细费用查询结果映射 -->
+    <resultMap id="OrderFeeDetailResultMap" type="org.bsq.tms.fee.modules.base.domain.vo.OrderFeeDetailVO">
+        <result column="source_order_analysis_id" property="sourceOrderAnalysisId"/>
+        <result column="platform_order_no" property="platformOrderNo"/>
+        <result column="order_code" property="orderCode"/>
+        <result column="price_ship_fee" property="priceShipFee"/>
+        <result column="price_currency_code" property="priceCurrencyCode"/>
+        <result column="price_basic_fee" property="priceBasicFee"/>
+        <result column="price_other_fee" property="priceOtherFee"/>
+        <result column="price_operating_fee" property="priceOperatingFee"/>
+        <result column="fee_detail_id" property="feeDetailId"/>
+        <result column="fee_type" property="feeType"/>
+        <result column="expense_type_dict_text" property="expenseTypeDictText"/>
+        <result column="expense_type" property="expenseType"/>
+        <result column="expense_amount" property="expenseAmount"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="currency_code" property="currencyCode"/>
+        <result column="currency_rate" property="currencyRate"/>
+        <result column="rmb_amount" property="rmbAmount"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询订单总表 -->
+    <select id="querySummary" resultMap="OrderAnalysisSummaryResultMap">
+        SELECT
+            a.id as source_order_analysis_id,
+            a.platform_order_no,
+            a.order_code,
+            a.warehouse_order_code,
+            a.platform_paid_date,
+            a.verify_date,
+            a.platform,
+            a.warehouse_code,
+            a.shipping_method,
+            a.model,
+            a.postal_code,
+            a.postal_code_prefix,
+            a.price_ship_fee,
+            a.price_currency_code,
+            a.price_basic_fee,
+            a.price_other_fee,
+            a.price_operating_fee,
+            d.id AS detail_id,
+            d.overseas_warehouse_sku,
+            d.item,
+            d.qty,
+            g.inner_box_gross_weight,
+            g.inner_box_height,
+            g.inner_box_wide,
+            g.inner_box_long,
+            a.create_time,
+            a.update_time
+        FROM order_price_analysis a
+        LEFT JOIN order_price_analysis_detail d
+            ON a.id = d.order_analysis_id
+        LEFT JOIN oms_system_goods g
+            ON d.item = g.sku
+        WHERE a.verify_date &gt;= #{request.verifyStartDate}
+            AND a.verify_date &lt; #{request.verifyEndDate}
+            AND (
+                EXISTS (SELECT 1 FROM order_operating_fee_detail WHERE order_analysis_id = a.id)
+                OR EXISTS (SELECT 1 FROM order_price_trial_detail WHERE order_analysis_id = a.id)
+            )
+    </select>
+
+    <!-- 查询订单明细费用 -->
+    <select id="queryFeeDetail" resultMap="OrderFeeDetailResultMap">
+        SELECT
+            a.id AS source_order_analysis_id,
+            a.platform_order_no,
+            a.order_code,
+            a.price_ship_fee,
+            a.price_currency_code,
+            a.price_basic_fee,
+            a.price_other_fee,
+            a.price_operating_fee,
+            m.id fee_detail_id,
+            '操作费' AS fee_type,
+            m.expense_type_dict_text,
+            m.expense_type,
+            m.expense_amount,
+            m.unit_price,
+            m.currency_code,
+            m.currency_rate,
+            m.rmb_amount,
+            m.create_time,
+            m.update_time
+        FROM order_operating_fee_detail m
+        INNER JOIN order_price_analysis a ON a.id = m.order_analysis_id
+        WHERE a.verify_date &gt;= #{request.verifyStartDate}
+            AND a.verify_date &lt; #{request.verifyEndDate}
+        
+        UNION ALL
+        
+        SELECT
+            a.id AS source_order_analysis_id,
+            a.platform_order_no,
+            a.order_code,
+            a.price_ship_fee,
+            a.price_currency_code,
+            a.price_basic_fee,
+            a.price_other_fee,
+            a.price_operating_fee,
+            m.id fee_detail_id,
+            '订单试算尾程费' AS fee_type,
+            m.expense_type_dict_text,
+            m.expense_type,
+            m.expense_amount,
+            m.unit_price,
+            m.currency_code,
+            m.currency_rate,
+            m.rmb_amount,
+            m.create_time,
+            m.update_time
+        FROM order_price_trial_detail m
+        INNER JOIN order_price_analysis a ON a.id = m.order_analysis_id
+        WHERE a.verify_date &gt;= #{request.verifyStartDate}
+            AND a.verify_date &lt; #{request.verifyEndDate}
+    </select>
+
+</mapper>
+

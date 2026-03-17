@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.base.mapper.BaseExchangeRateMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.base.domain.entity.BaseExchangeRate">
+        <id column="id" property="id"/>
+        <result column="internal_id" property="internalId"/>
+        <result column="basecurrency" property="basecurrency"/>
+        <result column="transactioncurrency" property="transactioncurrency"/>
+        <result column="exchangerate" property="exchangerate"/>
+        <result column="effective_date" property="effectiveDate"/>
+        <result column="create_time" property="createTime"/>
+        <result column="source_created_time" property="sourceCreatedTime"/>
+        <result column="source_updated_time" property="sourceUpdatedTime"/>
+    </resultMap>
+
+    <!-- 查询最新生效的汇率 -->
+    <select id="getLatestEffectiveRate" resultMap="BaseResultMap">
+        select e.*
+        from base_exchange_rate e
+        where e.transactioncurrency = #{transactionCurrency}
+          and e.basecurrency = #{baseCurrency}
+          and e.effective_date = (
+              select MAX(ee.effective_date)
+              from base_exchange_rate ee
+              where ee.basecurrency = #{baseCurrency}
+                and ee.transactioncurrency = #{transactionCurrency}
+                and ee.effective_date &lt;= now()
+              order by ee.effective_date desc
+              limit 1
+          )
+    </select>
+
+    <!-- 查询最新生效的汇率列表 - 所有币种 -->
+    <select id="getLatestEffectiveRateList" resultType="org.bsq.tms.fee.modules.base.domain.entity.BaseExchangeRate">
+        select tb1.*
+        from (SELECT id,
+                     internal_id         as internalId,
+                     basecurrency        as baseCurrency,
+                     transactioncurrency as transactionCurrency,
+                     exchangerate        as exchangeRate,
+                     effective_date      as effectiveDate,
+                     create_time         as createTime
+              FROM base_exchange_rate t1
+              WHERE effective_date = (SELECT MAX(effective_date)
+                                      FROM base_exchange_rate t2
+                                      WHERE t2.basecurrency = t1.basecurrency
+        AND t2.transactioncurrency = t1.transactioncurrency
+        AND t2.effective_date &lt;= now()
+        and t2.baseCurrency = #{baseCurrency}
+        )) tb1
+        left join (select business_id from push_data_record where task_type = #{taskType}) tb2
+        on tb1.id = tb2.business_id
+        where tb2.business_id is null
+    </select>
+
+
+
+</mapper>

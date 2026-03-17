@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.reconciliation.mapper.ReconNoteMapper">
+
+    <select id="selectBillNote" parameterType="long" resultType="org.bsq.tms.fee.modules.reconciliation.domain.dto.ReconNoteRow">
+        SELECT id,
+               note,
+               updated_by AS updatedBy,
+               updated_time AS updatedTime
+          FROM recon_bill_view
+         WHERE id = #{id}
+    </select>
+
+    <select id="selectAccrualNote" parameterType="long" resultType="org.bsq.tms.fee.modules.reconciliation.domain.dto.ReconNoteRow">
+        SELECT id,
+               note,
+               updated_by AS updatedBy,
+               updated_time AS updatedTime
+          FROM recon_accrual_view
+         WHERE id = #{id}
+    </select>
+
+    <update id="updateBillNote">
+        UPDATE recon_bill_view
+           SET note = #{note}
+         WHERE id = #{id}
+    </update>
+
+    <update id="updateAccrualNote">
+        UPDATE recon_accrual_view
+           SET note = #{note}
+         WHERE id = #{id}
+    </update>
+
+</mapper>
+

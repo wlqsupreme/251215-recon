@@ -1,0 +1,27 @@
+# XXL-JOB 定时任务配置示例
+# 请将以下配置添加到 application-prod.yml.bak 或 application.yml 中
+
+xxl:
+  job:
+    # 调度中心配置
+    admin:
+      # 调度中心地址（多个用逗号分隔）
+      addresses: http://127.0.0.1:8080/xxl-job-admin
+    # 执行器配置
+    executor:
+      # 执行器AppName（执行器心跳注册分组依据）
+      appname: tms-base
+      # 执行器注册地址（可选，为空时使用内嵌服务 IP:PORT 作为注册地址）
+      address:
+      # 执行器IP（可选，为空则自动获取）
+      ip:
+      # 执行器端口（默认9999，建议根据不同服务设置不同端口）
+      port: 9999
+      # 执行器运行日志文件存储路径
+      logpath: ./logs/xxl-job
+      # 执行器日志文件保留天数（大于3时生效）
+      logretentiondays: 30
+    # 访问令牌（可选，需要与调度中心配置一致）
+    accessToken:
+
+

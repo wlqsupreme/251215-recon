@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration debug="false" scan="false">
+	<springProperty scop="context" name="spring.application.name" source="spring.application.name" defaultValue=""/>
+	<property name="currentIp" value="${HOSTNAME}"/>
+	<property name="POD_NAME" value="${HOSTNAME:-localhost}"/>
+	<property name="log.path" value="/app/logs/${spring.application.name}/${POD_NAME}"/>
+	<!-- 彩色日志格式 -->
+	<property name="CONSOLE_LOG_PATTERN"
+			  value="${CONSOLE_LOG_PATTERN:-%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr(${PID:- }){magenta} %clr(---){faint} [%X{dd.service} %X{traceId} %X{spanId}] %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr([%method:%line]){blue} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}}"/>
+	<!-- 彩色日志依赖的渲染类 -->
+	<conversionRule conversionWord="clr" converterClass="org.springframework.boot.logging.logback.ColorConverter"/>
+	<conversionRule conversionWord="wex"
+					converterClass="org.springframework.boot.logging.logback.WhitespaceThrowableProxyConverter"/>
+	<conversionRule conversionWord="wEx"
+					converterClass="org.springframework.boot.logging.logback.ExtendedWhitespaceThrowableProxyConverter"/>
+	<!-- Console log output -->
+	<appender name="console" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>${CONSOLE_LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+
+	<!-- Log file debug output -->
+	<appender name="gatherThenInfo" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${log.path}/all.log</file>
+		<rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+			<fileNamePattern>${log.path}/%d{yyyy-MM, aux}/all.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+			<maxFileSize>100MB</maxFileSize>
+			<maxHistory>100</maxHistory>
+		</rollingPolicy>
+		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+			<providers>
+				<timestamp>
+					<timeZone>GMT+8</timeZone>
+				</timestamp>
+				<pattern>
+					<pattern>
+						{
+						"service": "${spring.application.name}",
+						"date": "%d{yyyy-MM-dd HH:mm:ss}",
+						"level": "%level",
+						"requestId": "%X{requestId}",
+						"remoteIp": "%X{remoteIp}",
+						"traceId": "%X{traceId}",
+						"span": "%X{spanId}",
+						"parent": "%X{X-B3-ParentSpanId:-}",
+						"thread": "%thread",
+						"logger": "%logger{50}",
+						"class": "%class{40}",
+						"method": "%method",
+						"line": "%line",
+						"fileLine": "%file:%line",
+						"message": "%message",
+						"stack_trace": "%exception{10}"
+						}
+					</pattern>
+				</pattern>
+			</providers>
+		</encoder>
+		<filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+			<level>info</level>
+		</filter>
+	</appender>
+
+	<appender name="info" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${log.path}/info.log</file>
+		<rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+			<fileNamePattern>${log.path}/%d{yyyy-MM, aux}/info.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+			<maxFileSize>100MB</maxFileSize>
+			<maxHistory>30</maxHistory>
+		</rollingPolicy>
+		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+			<providers>
+				<timestamp>
+					<timeZone>GMT+8</timeZone>
+				</timestamp>
+				<pattern>
+					<pattern>
+						{
+						"service": "${spring.application.name}",
+						"date": "%d{yyyy-MM-dd HH:mm:ss}",
+						"level": "%level",
+						"requestId": "%X{requestId}",
+						"remoteIp": "%X{remoteIp}",
+						"traceId": "%X{traceId}",
+						"span": "%X{spanId}",
+						"parent": "%X{X-B3-ParentSpanId:-}",
+						"thread": "%thread",
+						"logger": "%logger{50}",
+						"class": "%class{40}",
+						"method": "%method",
+						"line": "%line",
+						"fileLine": "%file:%line",
+						"message": "%message",
+						"stack_trace": "%exception{10}"
+						}
+					</pattern>
+				</pattern>
+			</providers>
+		</encoder>
+
+		<filter class="ch.qos.logback.classic.filter.LevelFilter">
+			<level>info</level>
+			<onMatch>ACCEPT</onMatch>
+			<onMismatch>DENY</onMismatch>
+		</filter>
+	</appender>
+	<appender name="debug" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${log.path}/debug.log</file>
+		<rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+			<fileNamePattern>${log.path}/%d{yyyy-MM, aux}/debug.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+			<maxFileSize>100MB</maxFileSize>
+			<maxHistory>30</maxHistory>
+		</rollingPolicy>
+		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+			<providers>
+				<timestamp>
+					<timeZone>GMT+8</timeZone>
+				</timestamp>
+				<pattern>
+					<pattern>
+						{
+						"service": "${spring.application.name}",
+						"date": "%d{yyyy-MM-dd HH:mm:ss}",
+						"level": "%level",
+						"requestId": "%X{requestId}",
+						"remoteIp": "%X{remoteIp}",
+						"traceId": "%X{traceId}",
+						"span": "%X{spanId}",
+						"parent": "%X{X-B3-ParentSpanId:-}",
+						"thread": "%thread",
+						"logger": "%logger{50}",
+						"class": "%class{40}",
+						"method": "%method",
+						"line": "%line",
+						"fileLine": "%file:%line",
+						"message": "%message",
+						"stack_trace": "%exception{10}"
+						}
+					</pattern>
+				</pattern>
+			</providers>
+		</encoder>
+
+		<filter class="ch.qos.logback.classic.filter.LevelFilter">
+			<level>debug</level>
+			<onMatch>ACCEPT</onMatch>
+			<onMismatch>DENY</onMismatch>
+		</filter>
+	</appender>
+
+	<!-- Log file error output -->
+	<appender name="error" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${log.path}/error.log</file>
+		<rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+			<fileNamePattern>${log.path}/%d{yyyy-MM}/error.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+			<maxFileSize>100MB</maxFileSize>
+			<maxHistory>30</maxHistory>
+		</rollingPolicy>
+		<encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+			<providers>
+				<timestamp>
+					<timeZone>GMT+8</timeZone>
+				</timestamp>
+				<pattern>
+					<pattern>
+						{
+						"service": "${spring.application.name}",
+						"date": "%d{yyyy-MM-dd HH:mm:ss}",
+						"level": "%level",
+						"requestId": "%X{requestId}",
+						"remoteIp": "%X{remoteIp}",
+						"traceId": "%X{traceId}",
+						"span": "%X{spanId}",
+						"parent": "%X{X-B3-ParentSpanId:-}",
+						"thread": "%thread",
+						"logger": "%logger{50}",
+						"class": "%class{40}",
+						"method": "%method",
+						"line": "%line",
+						"fileLine": "%file:%line",
+						"message": "%message",
+						"stack_trace": "%exception{10}"
+						}
+					</pattern>
+				</pattern>
+			</providers>
+		</encoder>
+		<filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+			<level>ERROR</level>
+		</filter>
+	</appender>
+
+	<logger name="druid.sql" level="INFO"/>
+	<logger name="com.alibaba.nacos" level="error"/>
+	<logger name="org.mongodb" level="error"/>
+	<logger name="com.rabbitmq" level="error"/>
+	<logger name="org.redisson" level="error"/>
+	<logger name="com.xxl.job" level="error"/>
+
+	<!-- Level: FATAL 0  ERROR 3  WARN 4  INFO 6  DEBUG 7 -->
+	<root level="INFO">
+		<appender-ref ref="console"/>
+		<appender-ref ref="gatherThenInfo"/>
+		<appender-ref ref="debug"/>
+		<appender-ref ref="info"/>
+		<appender-ref ref="error"/>
+	</root>
+</configuration>
+

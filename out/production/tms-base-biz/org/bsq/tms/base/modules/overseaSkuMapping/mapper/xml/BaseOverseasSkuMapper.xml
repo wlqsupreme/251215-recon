@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.base.modules.overseaSkuMapping.mapper.BaseOverseasSkuMapper">
+
+
+    <select id="queryOverseaSkuList"
+            resultType="org.bsq.tms.base.modules.overseaSkuMapping.domain.entity.BaseOverseasSku">
+        select a.*,b.old_sku model
+        from base_overseas_sku a
+            left join base_system_goods b on a.item = b.sku
+    </select>
+</mapper>

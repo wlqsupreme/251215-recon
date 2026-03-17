@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.base.mapper.BaseBestqiSupplierMapper">
+
+    <select id="selectBaseBestqiSupplierIdByCarrierCode" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.CarrierInfoDTO">
+        select bc.base_bestqi_supplier_id as supplierId,bb.short_name as supplierName,sc.name as payCompanyName
+        from base_carrier bc
+        left join base_bestqi_supplier bb on bc.base_bestqi_supplier_id = bb.id and bb.is_deleted=0
+        left join base_bestqi_supplier_bind_pay_company bpc on bb.id = bpc.bestqi_suppliper_id and bpc.is_deleted=0
+        left join base_bestqi_supplier_company sc on bpc.bestqi_suppliper_company_id=sc.id and sc.is_deleted=0
+        where bc.code = #{carrierCode} and bc.is_deleted=0 limit 1
+    </select>
+
+    <select id="selectBaseBestqiSupplierIdByLogisticsSupplier" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.CarrierInfoDTO">
+        select bb.id as supplierId,bb.short_name as supplierName,sc.name as payCompanyName from base_bestqi_supplier bb
+        left join base_bestqi_supplier_bind_pay_company bpc on bb.id = bpc.bestqi_suppliper_id and bpc.is_deleted=0
+        left join base_bestqi_supplier_company sc on bpc.bestqi_suppliper_company_id=sc.id and sc.is_deleted=0
+        where bb.code = #{logisticsSupplier} and bb.is_deleted=0  limit 1
+    </select>
+
+</mapper>

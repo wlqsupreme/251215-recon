@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.pricecard.mapper.PriceCardBindingMapper">
+
+    <!-- 删除指定价卡ID和卡片类型的绑定关系 -->
+    <delete id="deleteByPriceCardIdAndCardType">
+        DELETE FROM price_card_binding
+        WHERE price_card_id = #{priceCardId} AND card_type = #{cardType}
+    </delete>
+</mapper>

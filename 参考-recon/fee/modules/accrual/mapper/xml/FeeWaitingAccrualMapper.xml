@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.accrual.mapper.FeeWaitingAccrualMapper">
+
+    <select id="queryExportData" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.FeeWaitingAccrualExportDTO">
+        SELECT
+        wo.order_type AS orderType,
+        wo.business_type AS businessType,
+        wo.vc_type AS vcType,
+        wo.is_delivery_by_ec AS isDeliveryByEc,
+        detail.country AS countryCode,
+        detail.warehouse_code AS warehouseCode,
+        wo.destination_warehouse_code AS destinationWarehouseCode,
+        wo.business_type AS transferType,
+        detail.channel AS channelCode,
+        DATE_FORMAT(detail.billing_date, '%Y-%m-%d') AS billingDate,
+        detail.shop_code AS shopCode,
+        snapshot.currency AS currencyCode,
+        snapshot.business_code AS businessCode,
+        detail.overseas_order_no AS overseasOrderCode,
+        detail.platform_order_no AS platformOrderCode,
+        detail.tracking_no AS trackingNumber,
+        wo.arn AS arn,
+        detail.container_count AS cabinetQuantity,
+        detail.container_type AS cabinetType,
+        detail.logistics_service_provider AS logisticsSupplier,
+        detail.carrier AS carrierCode,
+        detail.transport_mode AS shippingMethod,
+        detail.transport_channel AS shippingChannel,
+        wo.estimated_arrivel_time AS estimatedArrivalTime,
+        DATE_FORMAT(detail.payment_time, '%Y-%m-%d %H:%i:%s') AS paidTime,
+        DATE_FORMAT(detail.overseas_outbound_time, '%Y-%m-%d %H:%i:%s') AS outboundTime,
+        wo.fc_code AS fcCode,
+        detail.overseas_sku AS overseasSku,
+        detail.item_code AS item,
+        /* 优先取明细表 fee_waiting_accrual_detail 的 quantity，若为空再取 warehouse_order_detail.quantity */
+        IFNULL(detail.quantity, wod.quantity) AS quantity,
+        detail.product_label AS productLabel,
+        detail.outer_label AS boxLabel,
+        detail.box_count AS boxQuantity,
+        detail.pallet_label AS palletLabel,
+        wod.pallet_quantity AS palletQuantity,
+        wod.extra_pallet_quantity AS extraPalletQuantity
+        FROM fee_waiting_accrual_detail detail
+        LEFT JOIN fee_waiting_accrual_snapshot snapshot
+        ON detail.accrual_id = snapshot.id
+        LEFT JOIN warehouse_order wo
+        ON snapshot.business_code = wo.business_code
+        /* 增加仓库代码关联以提高准确性 */
+        AND detail.warehouse_code = wo.warehouse_code
+        LEFT JOIN warehouse_order_detail wod
+        ON (
+        detail.source_detail_id = CAST(wod.id AS CHAR)
+        OR
+        (wo.id = wod.order_id AND detail.overseas_sku = wod.overseas_sku AND detail.item_code = wod.item)
+        )
+        <where>
+            <if test="request.warehouseCode != null and request.warehouseCode != ''">
+                AND detail.warehouse_code = #{request.warehouseCode}
+            </if>
+            <if test="request.billingStartDate != null">
+                AND detail.billing_date &gt;= #{request.billingStartDate}
+            </if>
+            <if test="request.billingEndDate != null">
+                AND detail.billing_date &lt;= #{request.billingEndDate}
+            </if>
+            <if test="request.businessCode != null and request.businessCode != ''">
+                AND snapshot.business_code LIKE CONCAT('%', #{request.businessCode}, '%')
+            </if>
+            <if test="request.orderType != null and request.orderType != ''">
+                AND wo.order_type = #{request.orderType}
+            </if>
+        </where>
+        ORDER BY detail.billing_date DESC, snapshot.business_code
+    </select>
+
+    <select id="queryExportDataWithCursor" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.FeeWaitingAccrualExportDTO">
+        SELECT
+        wod.id AS detailId,
+        wo.order_type AS orderType,
+        wo.business_type AS businessType,
+        wo.vc_type AS vcType,
+        wo.is_delivery_by_ec AS isDeliveryByEc,
+        wo.country_code AS countryCode,
+        wo.warehouse_code AS warehouseCode,
+        wo.destination_warehouse_code AS destinationWarehouseCode,
+        wo.business_type AS transferType,
+        wo.channel_code AS channelCode,
+        DATE_FORMAT(wo.billing_date, '%Y-%m-%d') AS billingDate,
+        wo.shop_code AS shopCode,
+        wo.currency_code AS currencyCode,
+        wo.business_code AS businessCode,
+        wo.overseas_order_code AS overseasOrderCode,
+        wo.platform_order_code AS platformOrderCode,
+        wo.tracking_number AS trackingNumber,
+        wo.arn AS arn,
+        wo.cabinet_quantity AS cabinetQuantity,
+        wo.cabinet_type AS cabinetType,
+        wo.logistics_supplier AS logisticsSupplier,
+        wo.carrier_code AS carrierCode,
+        wo.shipping_method AS shippingMethod,
+        wo.shipping_channel AS shippingChannel,
+        wo.estimated_arrivel_time AS estimatedArrivalTime,
+        DATE_FORMAT(wo.paid_time, '%Y-%m-%d %H:%i:%s') AS paidTime,
+        DATE_FORMAT(wo.outbound_time, '%Y-%m-%d %H:%i:%s') AS outboundTime,
+        wo.fc_code AS fcCode,
+        wod.overseas_sku AS overseasSku,
+        wod.item AS item,
+        wod.quantity AS quantity,
+        wod.product_label AS productLabel,
+        wod.box_label AS boxLabel,
+        wod.box_quantity AS boxQuantity,
+        wod.pallet_label AS palletLabel,
+        wod.pallet_quantity AS palletQuantity,
+        wod.extra_pallet_quantity AS extraPalletQuantity
+        FROM warehouse_order_detail wod
+        INNER JOIN warehouse_order wo ON wod.order_id = wo.id
+        <where>
+            <if test="request.lastId != null">
+                AND wod.id > #{request.lastId}
+            </if>
+            <if test="request.warehouseCode != null and request.warehouseCode != ''">
+                AND wo.warehouse_code = #{request.warehouseCode}
+            </if>
+            <if test="request.billingStartDate != null">
+                AND wo.billing_date &gt;= #{request.billingStartDate}
+            </if>
+            <if test="request.billingEndDate != null">
+                AND wo.billing_date &lt;= #{request.billingEndDate}
+            </if>
+            <if test="request.businessCode != null and request.businessCode != ''">
+                AND wo.business_code LIKE CONCAT('%', #{request.businessCode}, '%')
+            </if>
+            <if test="request.orderType != null and request.orderType != ''">
+                AND wo.order_type = #{request.orderType}
+            </if>
+        </where>
+        ORDER BY wod.id ASC
+        LIMIT #{request.pageSize}
+    </select>
+
+</mapper>

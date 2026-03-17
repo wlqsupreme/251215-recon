@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.reconciliation.mapper.ReconAccrualViewArchiveMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.reconciliation.domain.entity.ReconAccrualViewArchive">
+            <id property="id" column="id" />
+            <result property="storageBillWideId" column="storage_bill_wide_id" />
+            <result property="snapshotId" column="snapshot_id" />
+            <result property="feeAccrualDetailId" column="fee_accrual_detail_id" />
+            <result property="feeAccrualDetailIds" column="fee_accrual_detail_ids" />
+            <result property="providerShortName" column="provider_short_name" />
+            <result property="ecmWarehouseCode" column="ecm_warehouse_code" />
+            <result property="bsqWarehouseCode" column="bsq_warehouse_code" />
+            <result property="postalCode" column="postal_code" />
+            <result property="invoiceNo" column="invoice_no" />
+            <result property="ecmVendorCode" column="ecm_vendor_code" />
+            <result property="bsqVendorCode" column="bsq_vendor_code" />
+            <result property="sheetName" column="sheet_name" />
+            <result property="feeType" column="fee_type" />
+            <result property="feeItem" column="fee_item" />
+            <result property="feeName" column="fee_name" />
+            <result property="accrualDate" column="accrual_date" />
+            <result property="billingDate" column="billing_date" />
+            <result property="accrualTime" column="accrual_time" />
+            <result property="businessCode" column="business_code" />
+            <result property="platformOrderNo" column="platform_order_no" />
+            <result property="overseasSku" column="overseas_sku" />
+            <result property="overseasSkuBill" column="overseas_sku_bill" />
+            <result property="overseasSkuAccrual" column="overseas_sku_accrual" />
+            <result property="feeDimension" column="fee_dimension" />
+            <result property="reconBillNo" column="recon_bill_no" />
+            <result property="reconBillNoType" column="recon_bill_no_type" />
+            <result property="reconBillNoAccrualField" column="recon_bill_no_accrual_field" />
+            <result property="item" column="item" />
+            <result property="carrier" column="carrier" />
+            <result property="outboundOrderNo" column="outbound_order_no" />
+            <result property="referenceOrderNo" column="reference_order_no" />
+            <result property="overseasOrderNo" column="overseas_order_no" />
+            <result property="isaNo" column="isa_no" />
+            <result property="arnNo" column="arn_no" />
+            <result property="trackingNo" column="tracking_no" />
+            <result property="status" column="status" />
+            <result property="archiveStatus" column="archive_status" />
+            <result property="processToken" column="process_token" />
+            <result property="qtyBill" column="qty_bill" />
+            <result property="qtyAccrual" column="qty_accrual" />
+            <result property="qtyDiff" column="qty_diff" />
+            <result property="boxBill" column="box_bill" />
+            <result property="boxAccrual" column="box_accrual" />
+            <result property="boxDiff" column="box_diff" />
+            <result property="palletCountBill" column="pallet_count_bill" />
+            <result property="palletCountAccrual" column="pallet_count_accrual" />
+            <result property="labelCount" column="label_count" />
+            <result property="skuBill" column="sku_bill" />
+            <result property="skuAccrual" column="sku_accrual" />
+            <result property="skuDiff" column="sku_diff" />
+            <result property="lengthBill" column="length_bill" />
+            <result property="lengthAccrual" column="length_accrual" />
+            <result property="lengthDiff" column="length_diff" />
+            <result property="lengthUnitType" column="length_unit_type" />
+            <result property="widthBill" column="width_bill" />
+            <result property="widthAccrual" column="width_accrual" />
+            <result property="widthDiff" column="width_diff" />
+            <result property="widthUnitType" column="width_unit_type" />
+            <result property="heightBill" column="height_bill" />
+            <result property="heightAccrual" column="height_accrual" />
+            <result property="heightDiff" column="height_diff" />
+            <result property="heightUnitType" column="height_unit_type" />
+            <result property="volumeBill" column="volume_bill" />
+            <result property="volumeAccrual" column="volume_accrual" />
+            <result property="volumeDiff" column="volume_diff" />
+            <result property="volumeUnitType" column="volume_unit_type" />
+            <result property="weightBill" column="weight_bill" />
+            <result property="weightAccrual" column="weight_accrual" />
+            <result property="weightDiff" column="weight_diff" />
+            <result property="weightUnitType" column="weight_unit_type" />
+            <result property="unitPriceBill" column="unit_price_bill" />
+            <result property="unitPriceAccrual" column="unit_price_accrual" />
+            <result property="unitPriceDiff" column="unit_price_diff" />
+            <result property="amountBill" column="amount_bill" />
+            <result property="amountAccrual" column="amount_accrual" />
+            <result property="amountDiff" column="amount_diff" />
+            <result property="billCurrency" column="bill_currency" />
+            <result property="accrualCurrency" column="accrual_currency" />
+            <result property="feeSubCategory" column="fee_sub_category" />
+            <result property="zoneBill" column="zone_bill" />
+            <result property="zoneAccrual" column="zone_accrual" />
+            <result property="orderTime" column="order_time" />
+            <result property="estimatedPickupTime" column="estimated_pickup_time" />
+            <result property="shippingTime" column="shipping_time" />
+            <result property="overseasOutboundTime" column="overseas_outbound_time" />
+            <result property="receiptTime" column="receipt_time" />
+            <result property="storageDays" column="storage_days" />
+            <result property="salesChannel" column="sales_channel" />
+            <result property="customerReturnOrderId" column="customer_return_order_id" />
+            <result property="dimensions" column="dimensions" />
+            <result property="threeSideSumCm" column="three_side_sum_cm" />
+            <result property="specification" column="specification" />
+            <result property="chargeableWeight" column="chargeable_weight" />
+            <result property="recipientCountry" column="recipient_country" />
+            <result property="channel" column="channel" />
+            <result property="fuelBill" column="fuel_bill" />
+            <result property="fuelAccrual" column="fuel_accrual" />
+            <result property="payCompany" column="pay_company" />
+            <result property="bizTypeLevel1" column="biz_type_level1" />
+            <result property="bizTypeLevel2" column="biz_type_level2" />
+            <result property="bizTypeLevel3" column="biz_type_level3" />
+            <result property="transportMode" column="transport_mode" />
+            <result property="transportChannel" column="transport_channel" />
+            <result property="containerType" column="container_type" />
+            <result property="containerTypeBill" column="container_type_bill" />
+            <result property="containerTypeAccrual" column="container_type_accrual" />
+            <result property="productLine" column="product_line" />
+            <result property="categoryLevel1" column="category_level1" />
+            <result property="categoryLevel3" column="category_level3" />
+            <result property="model" column="model" />
+            <result property="orderQuantity" column="order_quantity" />
+            <result property="shopCode" column="shop_code" />
+            <result property="shopName" column="shop_name" />
+            <result property="shopEntity" column="shop_entity" />
+            <result property="keyBusinessCode" column="key_business_code" />
+            <result property="storageAgeDays" column="storage_age_days" />
+            <result property="inventoryAgeBucket" column="inventory_age_bucket" />
+            <result property="feeCategory" column="fee_category" />
+            <result property="bsqFeeLevel1Code" column="bsq_fee_level1_code" />
+            <result property="bsqFeeLevel2Code" column="bsq_fee_level2_code" />
+            <result property="bsqFeeLevel3Code" column="bsq_fee_level3_code" />
+            <result property="diffFlag" column="diff_flag" />
+            <result property="note" column="note" />
+            <result property="createdTime" column="created_time" />
+            <result property="createdBy" column="created_by" />
+            <result property="updatedTime" column="updated_time" />
+            <result property="updatedBy" column="updated_by" />
+            <result property="isDeleted" column="is_deleted" />
+            <result property="archivedTime" column="archived_time" />
+            <result property="archivedBatchId" column="archived_batch_id" />
+            <result property="userTagged" column="user_tagged" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,storage_bill_wide_id,snapshot_id,fee_accrual_detail_id,fee_accrual_detail_ids,provider_short_name,ecm_warehouse_code,
+        bsq_warehouse_code,postal_code,invoice_no,ecm_vendor_code,bsq_vendor_code,
+        sheet_name,fee_type,fee_item,fee_name,accrual_date,
+        billing_date,accrual_time,business_code,platform_order_no,overseas_sku,overseas_sku_bill,overseas_sku_accrual,
+        fee_dimension,recon_bill_no,recon_bill_no_type,recon_bill_no_accrual_field,item,carrier,
+        outbound_order_no,reference_order_no,overseas_order_no,isa_no,arn_no,
+        tracking_no,status,archive_status,process_token,qty_bill,
+        qty_accrual,qty_diff,box_bill,box_accrual,box_diff,pallet_count_bill,pallet_count_accrual,label_count,
+        sku_bill,sku_accrual,sku_diff,length_bill,length_accrual,
+        length_diff,length_unit_type,width_bill,width_accrual,width_diff,
+        width_unit_type,height_bill,height_accrual,height_diff,height_unit_type,
+        volume_bill,volume_accrual,volume_diff,volume_unit_type,weight_bill,
+        weight_accrual,weight_diff,weight_unit_type,unit_price_bill,unit_price_accrual,
+        unit_price_diff,amount_bill,amount_accrual,amount_diff,bill_currency,
+        accrual_currency,fee_sub_category,zone_bill,zone_accrual,order_time,
+        estimated_pickup_time,shipping_time,overseas_outbound_time,receipt_time,storage_days,
+        sales_channel,customer_return_order_id,dimensions,three_side_sum_cm,specification,chargeable_weight,recipient_country,
+        channel,fuel_bill,fuel_accrual,pay_company,biz_type_level1,
+        biz_type_level2,biz_type_level3,transport_mode,transport_channel,container_type,container_type_bill,container_type_accrual,product_line,category_level1,
+        category_level3,model,order_quantity,shop_code,shop_name,
+        shop_entity,key_business_code,storage_age_days,inventory_age_bucket,fee_category,
+        diff_flag,note,created_time,created_by,updated_time,
+        updated_by,is_deleted,archived_time,archived_batch_id,user_tagged
+    </sql>
+</mapper>

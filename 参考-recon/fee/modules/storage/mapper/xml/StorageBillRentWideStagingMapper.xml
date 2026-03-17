@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.storage.mapper.StorageBillRentWideStagingMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.storage.domain.entity.StorageBillRentWideStaging">
+            <id property="id" column="id" />
+            <result property="vendorName" column="vendor_name" />
+            <result property="vendorCode" column="vendor_code" />
+            <result property="sheetName" column="sheet_name" />
+            <result property="invoiceNo" column="invoice_no" />
+            <result property="countryCode" column="country_code" />
+            <result property="month" column="month" />
+            <result property="billingDate" column="billing_date" />
+            <result property="warehouseName" column="warehouse_name" />
+            <result property="inboundOrderNo" column="inbound_order_no" />
+            <result property="inventoryType" column="inventory_type" />
+            <result property="overseasSku" column="overseas_sku" />
+            <result property="quantity" column="quantity" />
+            <result property="storageAgeDays" column="storage_age_days" />
+            <result property="lengthCm" column="length_cm" />
+            <result property="widthCm" column="width_cm" />
+            <result property="heightCm" column="height_cm" />
+            <result property="dimensionsCmText" column="dimensions_cm_text" />
+            <result property="singleVolumeM3" column="single_volume_m3" />
+            <result property="totalVolumeM3" column="total_volume_m3" />
+            <result property="totalVolumeCm3" column="total_volume_cm3" />
+            <result property="storageRentFee" column="storage_rent_fee" />
+            <result property="currency" column="currency" />
+            <result property="processStatus" column="process_status" />
+            <result property="recordId" column="record_id" />
+            <result property="excelRowNumber" column="excel_row_number" />
+            <result property="archiveStatus" column="archive_status" />
+            <result property="createdBy" column="created_by" />
+            <result property="createdTime" column="created_time" />
+            <result property="updatedBy" column="updated_by" />
+            <result property="updatedTime" column="updated_time" />
+            <result property="dataSource" column="data_source" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,vendor_name,vendor_code,sheet_name,invoice_no,country_code,month,billing_date,
+        warehouse_name,inbound_order_no,inventory_type,overseas_sku,quantity,
+        storage_age_days,length_cm,width_cm,height_cm,dimensions_cm_text,
+        single_volume_m3,total_volume_m3,total_volume_cm3,storage_rent_fee,currency,
+        process_status,record_id,excel_row_number,archive_status,created_by,
+        created_time,updated_by,updated_time,data_source
+    </sql>
+</mapper>

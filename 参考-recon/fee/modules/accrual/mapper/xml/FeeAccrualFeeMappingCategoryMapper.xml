@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.accrual.mapper.FeeAccrualFeeMappingCategoryMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.accrual.domain.entity.FeeAccrualFeeMappingCategory">
+            <id property="id" column="id" />
+            <result property="parentId" column="parent_id" />
+            <result property="categoryLevel" column="category_level" />
+            <result property="categoryCode" column="category_code" />
+            <result property="categoryName" column="category_name" />
+            <result property="categoryPath" column="category_path" />
+            <result property="categoryType" column="category_type" />
+            <result property="sortOrder" column="sort_order" />
+            <result property="status" column="status" />
+            <result property="remark" column="remark" />
+            <result property="createdBy" column="created_by" />
+            <result property="createdTime" column="created_time" />
+            <result property="updatedBy" column="updated_by" />
+            <result property="updatedTime" column="updated_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,parent_id,category_level,category_code,category_name,category_path,
+        category_type,sort_order,status,remark,created_by,
+        created_time,updated_by,updated_time
+    </sql>
+
+    <!-- 批量查询分类信息（根据 category_code 列表和分类类型） -->
+    <select id="selectByCodesAndType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fee_accrual_fee_mapping_category
+        WHERE category_code IN
+        <foreach collection="categoryCodes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+        AND category_type = #{categoryType}
+        AND is_deleted = 0
+        AND status = 1
+    </select>
+</mapper>

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.base.mapper.OrderPriceAnalysisMapper">
+
+    <!-- 分页查询订单价格分析 -->
+    <select id="queryOrderPriceAnalysisPage" resultType="org.bsq.tms.fee.modules.base.domain.vo.OrderPriceAnalysisVO">
+        SELECT
+            platform_order_no AS platformOrderNo,
+            order_code AS orderCode,
+            warehouse_order_code AS warehouseOrderCode,
+            platform_paid_date AS platformPaidDate,
+            verify_date AS verifyDate,
+            platform,
+            warehouse_code AS warehouseCode,
+            shipping_method AS shippingMethod,
+            model,
+            postal_code AS postalCode,
+            postal_code_prefix AS postalCodePrefix,
+            price_ship_fee AS priceShipFee,
+            price_currency_code AS priceCurrencyCode,
+            price_basic_fee AS priceBasicFee,
+            price_other_fee AS priceOtherFee,
+            price_operating_fee AS priceOperatingFee,
+            country_code AS countryCode,
+            state,
+            shipping_method_name AS shippingMethodName,
+            shop_name AS shopName
+        FROM order_price_analysis
+        <where>
+            <if test="request.verifyStartDate != null">
+                AND verify_date &gt;= #{request.verifyStartDate}
+            </if>
+            <if test="request.verifyEndDate != null">
+                AND verify_date &lt;= #{request.verifyEndDate}
+            </if>
+        </where>
+        ORDER BY verify_date DESC
+    </select>
+
+    <!-- 查询导出数据 -->
+    <select id="queryExportData" resultType="org.bsq.tms.fee.modules.base.domain.dto.OrderPriceAnalysisExportDTO">
+        SELECT
+            opa.id AS id,
+            opa.reference_order_id AS referenceId,
+            opa.platform_order_no AS platformOrderNo,
+            opa.order_code AS orderCode,
+            opa.warehouse_order_code AS warehouseOrderCode,
+            DATE_FORMAT(opa.platform_paid_date, '%Y-%m-%d %H:%i:%s') AS platformPaidDate,
+            DATE_FORMAT(opa.verify_date, '%Y-%m-%d %H:%i:%s') AS verifyDate,
+            opa.platform,
+            opa.warehouse_code AS warehouseCode,
+            opa.shop_name AS shopName,
+            opa.country_code AS countryCode,
+            opa.state,
+            opa.shipping_method_name AS shippingMethodName,
+            opa.shipping_method AS shippingMethod,
+            bsg.old_sku as model,
+            opa.postal_code AS postalCode,
+            opa.postal_code_prefix AS postalCodePrefix,
+            opa.price_ship_fee AS priceShipFee,
+            opa.price_currency_code AS priceCurrencyCode,
+            opa.price_basic_fee AS priceBasicFee,
+            opa.price_other_fee AS priceOtherFee,
+            opa.price_operating_fee AS priceOperatingFee,
+            opad.overseas_warehouse_sku AS overseasWarehouseSku,
+            opad.item,
+            opad.qty,
+            bsg.inner_box_gross_weight AS innerBoxGrossWeight,
+            bsg.inner_box_height AS innerBoxHeight,
+            bsg.inner_box_wide AS innerBoxWide,
+            bsg.inner_box_long AS innerBoxLong,
+            bsg.inner_box_gross_weight_lbs AS innerBoxGrossWeightLbs,
+            bsg.inner_box_height_inch AS innerBoxHeightInch,
+            bsg.inner_box_wide_inch AS innerBoxWideInch,
+            bsg.inner_box_long_inch AS innerBoxLongInch,
+            CASE
+                WHEN opfd.fee_type = 1 THEN '操作费'
+                WHEN opfd.fee_type = 2 THEN '尾程费'
+                ELSE ''
+            END AS feeTypeText,
+            opfd.expense_type_dict_text AS expenseTypeDictText,
+            opfd.expense_type AS expenseType,
+            opfd.expense_amount AS expenseAmount,
+            opfd.unit_price AS unitPrice,
+            opfd.currency_code AS currencyCode,
+            opfd.currency_rate AS currencyRate,
+            opfd.rmb_amount AS rmbAmount,
+            DATE_FORMAT(opfd.source_updated_time, '%Y-%m-%d %H:%i:%s') AS feeUpdatedTime
+        FROM order_price_analysis opa
+        LEFT JOIN order_price_analysis_detail opad ON opa.reference_order_id = opad.reference_order_id
+        LEFT JOIN base_system_goods bsg ON opad.item = bsg.sku
+        LEFT JOIN order_price_fee_detail opfd ON opa.reference_order_id = opfd.reference_order_id
+        <where>
+            and opfd.expense_amount is not null and opad.is_deleted = 0 and opa.order_status in (2,3)
+            and opfd.is_deleted = 0
+            <if test="request.verifyStartDate != null">
+                AND opa.verify_date &gt;= #{request.verifyStartDate}
+            </if>
+            <if test="request.verifyEndDate != null">
+                AND opa.verify_date &lt;= #{request.verifyEndDate}
+            </if>
+        </where>
+        ORDER BY opa.verify_date DESC, opa.order_code, opad.item, opfd.fee_type
+    </select>
+
+    <!-- 批量查询订单费用明细（三表关联） -->
+    <resultMap id="OrderFeeDetailMatchResultMap" type="org.bsq.tms.fee.modules.accrual.domain.dto.OrderFeeDetailMatchDTO">
+        <result column="order_analysis_id" property="orderAnalysisId"/>
+        <result column="platform_order_no" property="platformOrderNo"/>
+        <result column="order_code" property="orderCode"/>
+        <result column="warehouse_order_code" property="warehouseOrderCode"/>
+        <result column="item_code" property="itemCode"/>
+        <result column="overseas_warehouse_sku" property="overseasWarehouseSku"/>
+        <result column="qty" property="qty"/>
+        <result column="fee_detail_id" property="feeDetailId"/>
+        <result column="fee_type" property="feeType"/>
+        <result column="expense_type_dict_text" property="expenseTypeDictText"/>
+        <result column="expense_type" property="expenseType"/>
+        <result column="expense_amount" property="expenseAmount"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="currency_code" property="currencyCode"/>
+        <result column="currency_rate" property="currencyRate"/>
+        <result column="rmb_amount" property="rmbAmount"/>
+    </resultMap>
+
+    <select id="batchQueryOrderFeeDetails" resultMap="OrderFeeDetailMatchResultMap">
+        SELECT
+            opa.id AS order_analysis_id,
+            opa.platform_order_no,
+            opa.order_code,
+            opa.warehouse_order_code,
+            opad.item AS item_code,
+            opad.overseas_warehouse_sku,
+            opad.qty,
+            opfd.id AS fee_detail_id,
+            opfd.fee_type,
+            opfd.expense_type_dict_text,
+            opfd.expense_type,
+            opfd.expense_amount,
+            opfd.unit_price,
+            opfd.currency_code,
+            opfd.currency_rate,
+            opfd.rmb_amount
+        FROM order_price_analysis opa
+        INNER JOIN order_price_analysis_detail opad 
+            ON opa.reference_order_id = opad.reference_order_id
+        INNER JOIN order_price_fee_detail opfd
+            ON opa.reference_order_id = opfd.reference_order_id
+        <where>
+            opad.is_deleted = 0
+            <if test="queryKeys != null and queryKeys.size() > 0">
+                AND (
+                <foreach collection="queryKeys" item="key" separator="OR">
+                    (
+                        (opa.platform_order_no = #{key.businessCode}
+                         OR opa.order_code = #{key.businessCode}
+                         OR opa.warehouse_order_code = #{key.businessCode})
+                        <if test="key.itemCode != null and key.itemCode != ''">
+                            AND opad.item = #{key.itemCode}
+                        </if>
+                    )
+                </foreach>
+                )
+            </if>
+        </where>
+        ORDER BY opa.id, opad.item, opfd.fee_type, opfd.id
+    </select>
+
+</mapper>
+

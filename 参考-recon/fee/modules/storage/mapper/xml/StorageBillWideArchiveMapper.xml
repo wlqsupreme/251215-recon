@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.storage.mapper.StorageBillWideArchiveMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.storage.domain.entity.StorageBillWideArchive">
+            <id property="id" column="id" />
+            <result property="originalId" column="original_id" />
+            <result property="archiveBatchId" column="archive_batch_id" />
+            <result property="businessKey" column="business_key" />
+            <result property="archiveReason" column="archive_reason" />
+            <result property="archiveTime" column="archive_time" />
+            <result property="month" column="month" />
+            <result property="billingDate" column="billing_date" />
+            <result property="billingTime" column="billing_time" />
+            <result property="orderTime" column="order_time" />
+            <result property="estimatedPickupTime" column="estimated_pickup_time" />
+            <result property="shippingTime" column="shipping_time" />
+            <result property="tempStorageDays" column="temp_storage_days" />
+            <result property="vendorName" column="vendor_name" />
+            <result property="vendorCode" column="vendor_code" />
+            <result property="sheetName" column="sheet_name" />
+            <result property="invoiceNo" column="invoice_no" />
+            <result property="countryCode" column="country_code" />
+            <result property="salesChannel" column="sales_channel" />
+            <result property="warehouseName" column="warehouse_name" />
+            <result property="recipientCountryCode" column="recipient_country_code" />
+            <result property="recipientPostalCode" column="recipient_postal_code" />
+            <result property="recipientZone" column="recipient_zone" />
+            <result property="warehousePoint" column="warehouse_point" />
+            <result property="customerReturnOrderId" column="customer_return_order_id" />
+            <result property="overseasWarehouseOrderId" column="overseas_warehouse_order_id" />
+            <result property="referenceOrderId" column="reference_order_id" />
+            <result property="outboundOrderId" column="outbound_order_id" />
+            <result property="platformOrderId" column="platform_order_id" />
+            <result property="trackingNumber" column="tracking_number" />
+            <result property="isaProductStatus" column="isa_product_status" />
+            <result property="productStatus" column="product_status" />
+            <result property="overseasSku" column="overseas_sku" />
+            <result property="productName" column="product_name" />
+            <result property="containerType" column="container_type" />
+            <result property="palletCount" column="pallet_count" />
+            <result property="labelCount" column="label_count" />
+            <result property="palletLabelCount" column="pallet_label_count" />
+            <result property="productLabelCount" column="product_label_count" />
+            <result property="boxLabelCount" column="box_label_count" />
+            <result property="otherLabel" column="other_label" />
+            <result property="a4Label" column="a4_label" />
+            <result property="skuQuantity" column="sku_quantity" />
+            <result property="pieceCount" column="piece_count" />
+            <result property="storageAgeDays" column="storage_age_days" />
+            <result property="boxCount" column="box_count" />
+            <result property="lengthCm" column="length_cm" />
+            <result property="widthCm" column="width_cm" />
+            <result property="heightCm" column="height_cm" />
+            <result property="dimensionsCmText" column="dimensions_cm_text" />
+            <result property="weightKg" column="weight_kg" />
+            <result property="threeSideSumCm" column="three_side_sum_cm" />
+            <result property="specification" column="specification" />
+            <result property="dimensionsInchText" column="dimensions_inch_text" />
+            <result property="lengthIn" column="length_in" />
+            <result property="widthIn" column="width_in" />
+            <result property="heightIn" column="height_in" />
+            <result property="chargeableWeightKg" column="chargeable_weight_kg" />
+            <result property="processingResult" column="processing_result" />
+            <result property="isPhotographed" column="is_photographed" />
+            <result property="photoQuantity" column="photo_quantity" />
+            <result property="channelName" column="channel_name" />
+            <result property="fuelSurcharge" column="fuel_surcharge" />
+            <result property="unitPrice" column="unit_price" />
+            <result property="amount" column="amount" />
+            <result property="currency" column="currency" />
+            <result property="feeItem" column="fee_item" />
+            <result property="feeType" column="fee_type" />
+            <result property="feeName" column="fee_name" />
+            <result property="billingUnit" column="billing_unit" />
+            <result property="feeCategoryType" column="fee_category_type" />
+            <result property="feeStatus" column="fee_status" />
+            <result property="feeMajorCategory" column="fee_major_category" />
+            <result property="feeSubCategory" column="fee_sub_category" />
+            <result property="feeMinorCategory" column="fee_minor_category" />
+            <result property="accrualMinDimension" column="accrual_min_dimension" />
+            <result property="financialCategory24" column="financial_category24" />
+            <result property="accruedFeeAmount" column="accrued_fee_amount" />
+            <result property="model" column="model" />
+            <result property="item" column="item" />
+            <result property="archiveStatus" column="archive_status" />
+            <result property="etlBatchId" column="etl_batch_id" />
+            <result property="recordId" column="record_id" />
+            <result property="importYearMonth" column="import_year_month" />
+            <result property="excelRowNumber" column="excel_row_number" />
+            <result property="createdBy" column="created_by" />
+            <result property="createdTime" column="created_time" />
+            <result property="updatedBy" column="updated_by" />
+            <result property="updatedTime" column="updated_time" />
+            <result property="volumeCm3" column="volume_cm3" />
+            <result property="volumeIn3" column="volume_in3" />
+            <result property="volumeM3" column="volume_m3" />
+            <result property="weightLbs" column="weight_lbs" />
+            <result property="dataSource" column="data_source" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,original_id,archive_batch_id,business_key,archive_reason,archive_time,
+        month,billing_date,billing_time,order_time,estimated_pickup_time,
+        shipping_time,temp_storage_days,vendor_name,sheet_name,invoice_no,country_code,sales_channel,warehouse_name,
+        recipient_country_code,recipient_postal_code,recipient_zone,warehouse_point,customer_return_order_id,
+        overseas_warehouse_order_id,reference_order_id,outbound_order_id,platform_order_id,tracking_number,
+        isa_product_status,product_status,overseas_sku,product_name,container_type,pallet_count,
+        label_count,pallet_label_count,product_label_count,box_label_count,other_label,a4_label,sku_quantity,piece_count,storage_age_days,
+        box_count,length_cm,width_cm,height_cm,weight_kg,
+        three_side_sum_cm,specification,dimensions_inch_text,length_in,width_in,
+        height_in,chargeable_weight_kg,processing_result,is_photographed,photo_quantity,channel_name,fuel_surcharge,
+        unit_price,amount,currency,fee_item,
+        fee_type,fee_name,billing_unit,fee_category_type,fee_status,
+        fee_major_category,fee_sub_category,fee_minor_category,accrual_min_dimension,financial_category24,
+        accrued_fee_amount,model,item,etl_batch_id,record_id,import_year_month,excel_row_number,created_by,
+        created_time,updated_by,updated_time,volume_cm3,volume_in3,volume_m3,weight_lbs,vendor_code,data_source
+    </sql>
+</mapper>

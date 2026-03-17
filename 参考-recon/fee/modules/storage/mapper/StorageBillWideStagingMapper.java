@@ -1,0 +1,18 @@
+package org.bsq.tms.fee.modules.storage.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.bsq.tms.fee.modules.storage.domain.entity.StorageBillWideStaging;
+
+/**
+* @author linyinghao
+* @description 针对表【storage_bill_wide_staging(统一账单中间表)】的数据库操作Mapper
+* @createDate 2025-11-26 20:34:04
+* @Entity generator.domain.StorageBillWideStaging
+*/
+public interface StorageBillWideStagingMapper extends BaseMapper<StorageBillWideStaging> {
+
+}
+
+
+
+

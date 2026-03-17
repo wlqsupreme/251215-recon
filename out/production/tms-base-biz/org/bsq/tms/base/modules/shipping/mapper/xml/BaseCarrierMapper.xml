@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.base.modules.shipping.mapper.BaseCarrierMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.base.modules.shipping.domain.entity.BaseCarrier">
+            <id property="id" column="id" />
+            <result property="internalId" column="internal_id" />
+            <result property="code" column="code" />
+            <result property="enName" column="en_name" />
+            <result property="cnName" column="cn_name" />
+            <result property="createdTime" column="created_time" />
+            <result property="updatedTime" column="updated_time" />
+            <result property="createdBy" column="created_by" />
+            <result property="updatedBy" column="updated_by" />
+            <result property="sourceCreatedTime" column="source_created_time" />
+            <result property="sourceUpdatedTime" column="source_updated_time" />
+            <result property="isDeleted" column="is_deleted" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,internal_id,code,en_name,cn_name,created_time,
+        updated_time,created_by,updated_by,source_created_time,source_updated_time,
+        is_deleted
+    </sql>
+</mapper>

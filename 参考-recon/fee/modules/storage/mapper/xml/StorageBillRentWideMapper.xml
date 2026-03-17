@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.storage.mapper.StorageBillRentWideMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.storage.domain.entity.StorageBillRentWide">
+            <id property="id" column="id" />
+            <result property="month" column="month" />
+            <result property="billingDate" column="billing_date" />
+            <result property="vendorName" column="vendor_name" />
+            <result property="vendorCode" column="vendor_code" />
+            <result property="sheetName" column="sheet_name" />
+            <result property="invoiceNo" column="invoice_no" />
+            <result property="countryCode" column="country_code" />
+            <result property="warehouseName" column="warehouse_name" />
+            <result property="inboundOrderNo" column="inbound_order_no" />
+            <result property="inventoryType" column="inventory_type" />
+            <result property="overseasSku" column="overseas_sku" />
+            <result property="quantity" column="quantity" />
+            <result property="storageAgeDays" column="storage_age_days" />
+            <result property="lengthCm" column="length_cm" />
+            <result property="widthCm" column="width_cm" />
+            <result property="heightCm" column="height_cm" />
+            <result property="dimensionsCmText" column="dimensions_cm_text" />
+            <result property="singleVolumeM3" column="single_volume_m3" />
+            <result property="totalVolumeM3" column="total_volume_m3" />
+            <result property="totalVolumeCm3" column="total_volume_cm3" />
+            <result property="storageRentFee" column="storage_rent_fee" />
+            <result property="currency" column="currency" />
+            <result property="recordId" column="record_id" />
+            <result property="excelRowNumber" column="excel_row_number" />
+            <result property="archiveStatus" column="archive_status" />
+            <result property="createdBy" column="created_by" />
+            <result property="createdTime" column="created_time" />
+            <result property="updatedBy" column="updated_by" />
+            <result property="updatedTime" column="updated_time" />
+            <result property="dataSource" column="data_source" />
+    </resultMap>
+
+    <!-- 查询仓租计提数据（场景1&2：自营仓和配件） -->
+    <select id="queryRentAccrualData" resultType="java.util.Map">
+        SELECT DISTINCT
+            sbrw.id,
+            sbrw.billing_date,
+            sbrw.warehouse_name,
+            sbrw.inbound_order_no,
+            sbrw.inventory_type,
+            sbrw.overseas_sku,
+            sbrw.quantity,
+            sbrw.storage_age_days,
+            sbrw.length_cm,
+            sbrw.width_cm,
+            sbrw.height_cm,
+            sbrw.single_volume_m3,
+            sbrw.total_volume_m3,
+            sbrw.storage_rent_fee,
+            sbrw.currency,
+            -- 库龄日报表字段
+            iadr.channel,
+            iadr.channel_name,
+            iadr.qty AS channel_qty,
+            iadr.volume,
+            iadr.age,
+            iadr.snapshot_date,
+            -- 海外仓SKU映射字段
+            osm.item,
+            osm.model,
+            -- 仓库信息
+            bw.warehouse_code,
+            bw.warehouse_desc,
+            bw.country_code,
+            bw.warehouse_service,
+            -- 服务商信息
+            bs.sp_name AS service_provider_name,
+            bs.sp_code AS service_provider_code,
+            -- 倍思奇服务商信息
+            bqs.full_name AS pay_company_name,
+            bqs.code AS pay_company_code,
+            -- 商品信息
+            bsg.product_line,
+            bsg.big_type AS category_lv1,
+            bsg.small_type AS category_lv3,
+            bsg.old_sku AS model_code
+        FROM storage_bill_rent_wide sbrw
+        LEFT JOIN base_oversea_sku_mapping osm ON sbrw.overseas_sku = osm.overseas_sku
+            AND osm.mapping_status = 1
+        LEFT JOIN inventory_age_daily_report iadr ON DATE_FORMAT(sbrw.billing_date, '%Y-%m-%d') = iadr.snapshot_date
+            AND iadr.warehouse_name = sbrw.warehouse_name
+        LEFT JOIN base_warehouse bw ON sbrw.warehouse_name = bw.warehouse_code
+            AND bw.is_deleted = 0
+        LEFT JOIN base_supplier bs ON bw.warehouse_service = bs.sp_code
+            AND bs.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier_bind_ec bind ON bs.id = bind.base_supplier_id
+            AND bind.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier bqs ON bind.bestqi_suppliper_id = bqs.id
+            AND bqs.is_deleted = 0
+        LEFT JOIN base_system_goods bsg ON osm.item = bsg.sku
+        WHERE DATE_FORMAT(sbrw.billing_date, '%Y-%m-%d') BETWEEN #{startDate} AND #{endDate}
+          AND sbrw.archive_status = 0
+          AND sbrw.warehouse_name = #{warehouseCode}
+        ORDER BY sbrw.billing_date ASC, sbrw.warehouse_name ASC, sbrw.overseas_sku ASC
+    </select>
+
+    <!-- 查询仓租主表数据（不关联其他表） -->
+    <select id="queryMainData" resultMap="BaseResultMap">
+        SELECT
+            id,month,billing_date,vendor_name,sheet_name,warehouse_name,inbound_order_no,
+            inventory_type,overseas_sku,quantity,storage_age_days,length_cm,
+            width_cm,height_cm,dimensions_cm_text,single_volume_m3,total_volume_m3,
+            total_volume_cm3,storage_rent_fee,currency,record_id,excel_row_number,archive_status,created_by,
+            created_time,updated_by,updated_time,vendor_code,data_source
+        FROM storage_bill_rent_wide
+        WHERE DATE_FORMAT(billing_date, '%Y-%m-%d') BETWEEN #{startDate} AND #{endDate}
+          AND archive_status = 0
+          AND warehouse_name = #{warehouseCode}
+        ORDER BY billing_date ASC, warehouse_name ASC, overseas_sku ASC
+    </select>
+
+    <sql id="Base_Column_List">
+        id,month,billing_date,vendor_name,sheet_name,invoice_no,country_code,warehouse_name,inbound_order_no,
+        inventory_type,overseas_sku,quantity,storage_age_days,length_cm,
+        width_cm,height_cm,dimensions_cm_text,single_volume_m3,total_volume_m3,
+        total_volume_cm3,storage_rent_fee,currency,record_id,excel_row_number,archive_status,created_by,
+        created_time,updated_by,updated_time,vendor_code,data_source
+    </sql>
+</mapper>

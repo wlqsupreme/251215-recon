@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.integration.third.repository.BillDetailMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BillDetailHjResultMap" type="org.bsq.tms.fee.integration.third.entity.BillDetailHj">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="org_name" property="orgName" jdbcType="VARCHAR"/>
+        <result column="org_warehouse_code" property="orgWarehouseCode" jdbcType="VARCHAR"/>
+        <result column="bill_no" property="billNo" jdbcType="VARCHAR"/>
+        <result column="transaction_no" property="transactionNo" jdbcType="VARCHAR"/>
+        <result column="settlement_name" property="settlementName" jdbcType="VARCHAR"/>
+        <result column="first_category_name" property="firstCategoryName" jdbcType="VARCHAR"/>
+        <result column="second_category_name" property="secondCategoryName" jdbcType="VARCHAR"/>
+        <result column="third_category_name" property="thirdCategoryName" jdbcType="VARCHAR"/>
+        <result column="fourth_category_name" property="fourthCategoryName" jdbcType="VARCHAR"/>
+        <result column="charging_category_name" property="chargingCategoryName" jdbcType="VARCHAR"/>
+        <result column="category_unit" property="categoryUnit" jdbcType="VARCHAR"/>
+        <result column="category_value_label" property="categoryValueLabel" jdbcType="VARCHAR"/>
+        <result column="category_label_condition" property="categoryLabelCondition" jdbcType="VARCHAR"/>
+        <result column="category_order_type" property="categoryOrderType" jdbcType="VARCHAR"/>
+        <result column="category_standard_value" property="categoryStandardValue" jdbcType="VARCHAR"/>
+        <result column="line_code" property="lineCode" jdbcType="VARCHAR"/>
+        <result column="line_name" property="lineName" jdbcType="VARCHAR"/>
+        <result column="source_no" property="sourceNo" jdbcType="VARCHAR"/>
+        <result column="rel_order_no" property="relOrderNo" jdbcType="VARCHAR"/>
+        <result column="platform_order_no" property="platformOrderNo" jdbcType="VARCHAR"/>
+        <result column="tracking_no" property="trackingNo" jdbcType="VARCHAR"/>
+        <result column="carton_qty" property="cartonQty" jdbcType="VARCHAR"/>
+        <result column="container_no" property="containerNo" jdbcType="VARCHAR"/>
+        <result column="rel_sku" property="relSku" jdbcType="VARCHAR"/>
+        <result column="height" property="height" jdbcType="VARCHAR"/>
+        <result column="length" property="length" jdbcType="VARCHAR"/>
+        <result column="width" property="width" jdbcType="VARCHAR"/>
+        <result column="qty" property="qty" jdbcType="VARCHAR"/>
+        <result column="category_qty" property="categoryQty" jdbcType="VARCHAR"/>
+        <result column="weight" property="weight" jdbcType="VARCHAR"/>
+        <result column="count" property="count" jdbcType="VARCHAR"/>
+        <result column="other_rate" property="otherRate" jdbcType="VARCHAR"/>
+        <result column="cost" property="cost" jdbcType="VARCHAR"/>
+        <result column="currency" property="currency" jdbcType="VARCHAR"/>
+        <result column="settle_remark" property="settleRemark" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="meta" property="meta" jdbcType="VARCHAR"/>
+        <result column="error_message" property="errorMessage" jdbcType="VARCHAR"/>
+        <result column="charge_at" property="chargeAt" jdbcType="TIMESTAMP"/>
+        <result column="settlement_at" property="settlementAt" jdbcType="TIMESTAMP"/>
+        <result column="book_at" property="bookAt" jdbcType="TIMESTAMP"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        id, org_name, org_warehouse_code, bill_no, transaction_no, settlement_name,
+        first_category_name, second_category_name, third_category_name, fourth_category_name,
+        charging_category_name, category_unit, category_value_label, category_label_condition,
+        category_order_type, category_standard_value, line_code, line_name, source_no,
+        rel_order_no, platform_order_no, tracking_no, carton_qty, container_no, rel_sku,
+        height, length, width, qty, category_qty, weight, count, other_rate, cost,
+        currency, settle_remark, remark, meta, error_message, charge_at,
+        settlement_at, book_at, created_at
+    </sql>
+
+    <!-- 插入恒健作业费账单明细 -->
+    <insert id="insert" parameterType="org.bsq.tms.fee.integration.third.entity.BillDetailHj" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bill_detail_hj (
+            org_name, org_warehouse_code, bill_no, transaction_no, settlement_name,
+            first_category_name, second_category_name, third_category_name, fourth_category_name,
+            charging_category_name, category_unit, category_value_label, category_condition,
+            category_order_type, category_standard_value, line_code, line_name, source_no,
+            rel_order_no, platform_order_no, tracking_no, carton_qty, container_no, rel_sku,
+            height, length, width, qty, category_qty, weight, count, other_rate, cost,
+            currency, settlement_remark, remark, meta, error_message, charge_at,
+            settlement_at, book_at, created_at
+        ) VALUES (
+            #{orgName}, #{orgWarehouseCode}, #{billNo}, #{transactionNo}, #{settlementName},
+            #{firstCategoryName}, #{secondCategoryName}, #{thirdCategoryName}, #{fourthCategoryName},
+                    #{chargingCategoryName}, #{categoryUnit}, #{categoryValueLabel}, #{categoryLabelCondition},
+        #{categoryOrderType}, #{categoryStandardValue}, #{lineCode}, #{lineName}, #{sourceNo},
+        #{relOrderNo}, #{platformOrderNo}, #{trackingNo}, #{cartonQty}, #{containerNo}, #{relSku},
+        #{height}, #{length}, #{width}, #{qty}, #{categoryQty}, #{weight}, #{count}, #{otherRate}, #{cost},
+        #{currency}, #{settleRemark}, #{remark}, #{meta}, #{errorMessage}, #{chargeAt},
+        #{settlementAt}, #{bookAt}, #{createdAt}
+        )
+    </insert>
+
+    <!-- 批量插入恒健作业费账单明细 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO bill_detail_hj (
+            org_name, org_warehouse_code, bill_no, transaction_no, settlement_name,
+            first_category_name, second_category_name, third_category_name, fourth_category_name,
+            charging_category_name, category_unit, category_value_label, category_condition,
+            category_order_type, category_standard_value, line_code, line_name, source_no,
+            rel_order_no, platform_order_no, tracking_no, carton_qty, container_no, rel_sku,
+            height, length, width, qty, category_qty, weight, count, other_rate, cost,
+            currency, settlement_remark, remark, meta, error_message, charge_at,
+            settlement_at, book_at, created_at
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.orgName}, #{item.orgWarehouseCode}, #{item.billNo}, #{item.transactionNo}, #{item.settlementName},
+                #{item.firstCategoryName}, #{item.secondCategoryName}, #{item.thirdCategoryName}, #{item.fourthCategoryName},
+                #{item.chargingCategoryName}, #{item.categoryUnit}, #{item.categoryValueLabel}, #{item.categoryLabelCondition},
+                #{item.categoryOrderType}, #{item.categoryStandardValue}, #{item.lineCode}, #{item.lineName}, #{item.sourceNo},
+                #{item.relOrderNo}, #{item.platformOrderNo}, #{item.trackingNo}, #{item.cartonQty}, #{item.containerNo}, #{item.relSku},
+                #{item.height}, #{item.length}, #{item.width}, #{item.qty}, #{item.categoryQty}, #{item.weight}, #{item.count}, #{item.otherRate}, #{item.cost},
+                #{item.currency}, #{item.settleRemark}, #{item.remark}, #{item.meta}, #{item.errorMessage}, #{item.chargeAt},
+                #{item.settlementAt}, #{item.bookAt}, #{item.createdAt}
+            )
+        </foreach>
+    </insert>
+
+</mapper> 

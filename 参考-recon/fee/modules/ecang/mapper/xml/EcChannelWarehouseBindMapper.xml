@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.ecang.mapper.EcChannelWarehouseBindMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.ecang.domain.entity.EcChannelWarehouseBind">
+        <id column="id" property="id"/>
+        <result column="service_name" property="serviceName"/>
+        <result column="warehouse_code" property="warehouseCode"/>
+        <result column="channel" property="channel"/>
+        <result column="ec_channel" property="ecChannel"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, service_name, warehouse_code, channel, ec_channel, is_deleted, created_by, created_time, updated_by, updated_time
+    </sql>
+
+    <!-- 根据仓库代码查询易仓渠道列表 -->
+    <select id="selectEcChannelsByWarehouseCode" resultType="java.lang.String">
+        SELECT ec_channel
+        FROM ec_channel_warehouse_bind
+        WHERE warehouse_code = #{warehouseCode} and channel=#{carrier}
+          AND is_deleted = 0
+    </select>
+
+    <!-- 根据仓库代码查询渠道绑定列表 -->
+    <select id="selectByWarehouseCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM ec_channel_warehouse_bind
+        WHERE warehouse_code = #{warehouseCode}
+          AND is_deleted = 0
+    </select>
+
+</mapper>
+

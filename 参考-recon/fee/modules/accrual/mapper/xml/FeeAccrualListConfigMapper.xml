@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.accrual.mapper.FeeAccrualListConfigMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.accrual.domain.entity.FeeAccrualListConfig">
+        <id property="configId" column="config_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="templateName" column="template_name"/>
+        <result property="columnsJson" column="columns_json"/>
+        <result property="defaultFlag" column="default_flag"/>
+        <result property="activeFlag" column="active_flag"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="updatedTime" column="updated_time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        config_id,user_id,template_name,columns_json,
+        default_flag,active_flag,created_by,created_time,updated_by,updated_time
+    </sql>
+
+</mapper>
+

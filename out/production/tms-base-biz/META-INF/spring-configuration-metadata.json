@@ -1,0 +1,108 @@
+{
+  "groups": [
+    {
+      "name": "ecang",
+      "type": "org.bsq.tms.base.common.config.EcangProperties",
+      "sourceType": "org.bsq.tms.base.common.config.EcangProperties"
+    },
+    {
+      "name": "wms",
+      "type": "org.bsq.tms.base.common.config.WmsProperties",
+      "sourceType": "org.bsq.tms.base.common.config.WmsProperties"
+    },
+    {
+      "name": "xxljob",
+      "type": "org.bsq.tms.base.common.config.XxlJobProperties",
+      "sourceType": "org.bsq.tms.base.common.config.XxlJobProperties"
+    },
+    {
+      "name": "xxljob.executor",
+      "type": "org.bsq.tms.base.common.config.XxlJobProperties$Executor",
+      "sourceType": "org.bsq.tms.base.common.config.XxlJobProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "ecang.app-key",
+      "type": "java.lang.String",
+      "sourceType": "org.bsq.tms.base.common.config.EcangProperties"
+    },
+    {
+      "name": "ecang.app-secret",
+      "type": "java.lang.String",
+      "sourceType": "org.bsq.tms.base.common.config.EcangProperties"
+    },
+    {
+      "name": "ecang.service-id",
+      "type": "java.lang.String",
+      "sourceType": "org.bsq.tms.base.common.config.EcangProperties"
+    },
+    {
+      "name": "ecang.test-env-app-key",
+      "type": "java.lang.String",
+      "description": "测试环境的应用key",
+      "sourceType": "org.bsq.tms.base.common.config.EcangProperties"
+    },
+    {
+      "name": "ecang.test-env-app-secret",
+      "type": "java.lang.String",
+      "description": "测试环境的应用秘钥",
+      "sourceType": "org.bsq.tms.base.common.config.EcangProperties"
+    },
+    {
+      "name": "ecang.test-env-req-interface",
+      "type": "java.lang.String",
+      "description": "测试环境的请求接口",
+      "sourceType": "org.bsq.tms.base.common.config.EcangProperties"
+    },
+    {
+      "name": "ecang.test-env-service-id",
+      "type": "java.lang.String",
+      "description": "测试环境的服务id",
+      "sourceType": "org.bsq.tms.base.common.config.EcangProperties"
+    },
+    {
+      "name": "wms.app-secret",
+      "type": "java.lang.String",
+      "description": "应用密钥",
+      "sourceType": "org.bsq.tms.base.common.config.WmsProperties"
+    },
+    {
+      "name": "wms.base-url",
+      "type": "java.lang.String",
+      "description": "WMS API基础URL",
+      "sourceType": "org.bsq.tms.base.common.config.WmsProperties"
+    },
+    {
+      "name": "xxljob.admin-address",
+      "type": "java.lang.String",
+      "sourceType": "org.bsq.tms.base.common.config.XxlJobProperties"
+    },
+    {
+      "name": "xxljob.executor.app-name",
+      "type": "java.lang.String",
+      "sourceType": "org.bsq.tms.base.common.config.XxlJobProperties$Executor"
+    },
+    {
+      "name": "xxljob.executor.ip",
+      "type": "java.lang.String",
+      "sourceType": "org.bsq.tms.base.common.config.XxlJobProperties$Executor"
+    },
+    {
+      "name": "xxljob.executor.log-path",
+      "type": "java.lang.String",
+      "sourceType": "org.bsq.tms.base.common.config.XxlJobProperties$Executor"
+    },
+    {
+      "name": "xxljob.executor.log-retention-days",
+      "type": "java.lang.Integer",
+      "sourceType": "org.bsq.tms.base.common.config.XxlJobProperties$Executor"
+    },
+    {
+      "name": "xxljob.executor.port",
+      "type": "java.lang.Integer",
+      "sourceType": "org.bsq.tms.base.common.config.XxlJobProperties$Executor"
+    }
+  ],
+  "hints": []
+}

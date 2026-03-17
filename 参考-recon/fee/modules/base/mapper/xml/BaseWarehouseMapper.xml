@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.base.mapper.BaseWarehouseMapper">
+
+    <select id="queryWarehouseList" resultType="org.bsq.tms.fee.modules.base.domain.entity.BaseWarehouse">
+        SELECT DISTINCT
+            w.id,
+            w.refrence_id,
+            w.warehouse_code,
+            w.warehouse_desc,
+            w.warehouse_type,
+            w.warehouse_status,
+            w.warehouse_virtual,
+            w.warehouse_service,
+            w.is_transfer,
+            if(w.country_code = 'GB', 'UK', w.country_code) AS countryCode,
+            d.currency_code currencyCode,
+            s.sp_name AS ec_supplier_name,
+            s.sp_code AS ec_supplier_code,
+            bs.short_name AS bestqiSupplierName,
+            bs.code AS bestqi_supplier_code,
+            c.code        AS payCompanyCode,
+            c.name        AS payCompanyName,
+            fc.fc_code AS fc_code,
+            fc.postal_code AS postal_code
+        FROM base_warehouse w
+                 LEFT JOIN base_supplier s ON w.warehouse_service = s.sp_code AND s.is_deleted = 0
+                 LEFT JOIN base_bestqi_supplier_bind_ec bind ON s.id = bind.base_supplier_id AND bind.is_deleted = 0
+                 LEFT JOIN base_bestqi_supplier bs ON bind.bestqi_suppliper_id = bs.id AND bs.is_deleted = 0
+                 LEFT JOIN base_warehouse_fc_code fc ON w.warehouse_code = fc.warehouse_code AND fc.is_deleted = 0
+                 LEFT JOIN base_bestqi_supplier_bind_pay_company bp ON bs.id = bp.bestqi_suppliper_id AND bp.is_deleted = 0
+                 LEFT JOIN base_bestqi_supplier_company c ON bp.bestqi_suppliper_company_id = c.id AND c.is_deleted = 0
+                 left join base_country d on if(w.country_code = 'GB', 'UK', w.country_code) = d.country_iso2 and d.is_active = 1
+        WHERE w.is_deleted = 0
+        <if test="warehouseCode != null and warehouseCode != ''">
+            AND w.warehouse_code = #{warehouseCode}
+        </if>
+    </select>
+</mapper>
+

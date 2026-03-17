@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/base-core/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tms-base/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tms-base/tms-base-api/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tms-base/tms-base-biz/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tms-base/tms-base-start/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tms-common/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tms-fee/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tms-fee/tms-fee-api/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tms-fee/tms-fee-biz/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tms-fee/tms-fee-start/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tracking/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tracking/tms-tracking-api/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tracking/tms-tracking-biz/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tracking/tms-tracking-start/src/main/java" charset="UTF-8" />
+  </component>
+</project>

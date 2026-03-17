@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.base.mapper.BaseOverseaSkuMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.base.domain.entity.BaseOverseasSku">
+        <id column="id" property="id" />
+        <result column="overseas_sku" property="overseasSku" />
+        <result column="item" property="item" />
+        <result column="warehouse_code" property="warehouseCode" />
+        <result column="created_time" property="createdTime" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_time" property="updatedTime" />
+        <result column="updated_by" property="updatedBy" />
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        id, overseas_sku, item, warehouse_code,
+        created_time, created_by, updated_time, updated_by
+    </sql>
+
+    <!-- 根据仓库代码和海外仓SKU列表批量查询 -->
+    <select id="selectByWarehouseCodeAndOverseasSkus" resultMap="BaseResultMap">
+        SELECT 
+            <include refid="Base_Column_List"/>
+        FROM base_overseas_sku
+          where overseas_sku IN
+          <foreach collection="overseasSkus" item="overseasSku" open="(" separator="," close=")">
+              #{overseasSku}
+          </foreach>
+    </select>
+
+    <!-- 根据多个仓库代码和海外仓SKU组合批量查询 -->
+    <select id="selectByWarehouseOverseasSkuPairs" resultMap="BaseResultMap">
+        SELECT 
+            <include refid="Base_Column_List"/>
+        FROM base_overseas_sku
+        WHERE 
+        <foreach collection="pairs" item="pair" open="(" separator=" OR " close=")">
+            (warehouse_code = #{pair.warehouseCode} AND overseas_sku = #{pair.overseasSku})
+        </foreach>
+    </select>
+
+
+    <!-- 通过 warehouse_code 和 item 批量查询（用于计提对账：item -> sku） -->
+    <select id="selectByWarehouseCodeAndItems" resultMap="BaseResultMap">
+        SELECT 
+            <include refid="Base_Column_List"/>
+        FROM base_overseas_sku
+        WHERE 
+        <foreach collection="pairs" item="pair" open="(" separator=" OR " close=")">
+            (warehouse_code = #{pair.warehouseCode} AND item = #{pair.overseasSku})
+        </foreach>
+    </select>
+
+</mapper>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.base.modules.column.mapper.BaseColumnConfigMapper">
+
+    <select id="queryAllTableHead" resultType="org.bsq.tms.base.modules.column.vo.TableHeadRespVO">
+        select id,
+               first_header as firstHeader,
+               col_name as colName,
+               col_name_cn as colNameCn,
+               col_order as colOrder,
+               report_name as reportName,
+               summary_flag as summaryFlag,
+               summary_formula as summaryFormula,
+               help_message as helpMessage,
+               fixed_column as `fixed`,
+               sorted,
+               hidden,
+               special_column as specialColumn,
+               align,
+               is_percentage as isPercentage,
+               default_display as defaultDisplay,
+               map_flag as mapFlag,
+               pie_chart_flag as pieChartFlag
+        from base_column_config
+        <where>
+            and report_name = #{reportName}
+            <if test="list != null and list.size() > 0">
+                and id in
+                <foreach collection="list" separator="," item="item" open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="export != null and export != ''">
+                and hidden = 0
+            </if>
+        </where>
+        order by col_order asc
+    </select>
+
+</mapper>
+
+

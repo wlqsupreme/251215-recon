@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.base.modules.platformChannel.mapper.BasePlatformChannelMapper">
+
+
+    <!-- 查询不重复的渠道 -->
+    <select id="selectDistinctChannels" resultType="org.bsq.tms.base.modules.platformChannel.domain.entity.BasePlatformChannel">
+        SELECT DISTINCT channel_code, channel_name
+        FROM base_platform_channel
+        WHERE channel_code IS NOT NULL AND channel_name IS NOT NULL
+    </select>
+</mapper>

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.warehouseOrder.mapper.WarehouseOrderDetailMapper">
+
+    <!-- 批量插入或更新仓库单据明细（使用 ON DUPLICATE KEY UPDATE） -->
+    <insert id="insertOrUpdateBatch" parameterType="java.util.List">
+        INSERT INTO warehouse_order_detail (
+            order_id,
+            business_code,
+            business_type,
+            overseas_sku,
+            item,
+            quantity,
+            product_label,
+            box_label,
+            pallet_label,
+            pallet_quantity,
+            extra_pallet_quantity,
+            box_quantity,
+            created_time,
+            updated_time
+        ) VALUES 
+        <foreach collection="detailList" item="item" separator=",">
+            (
+                #{item.orderId},
+                #{item.businessCode},
+                #{item.businessType},
+                #{item.overseasSku},
+                #{item.item},
+                #{item.quantity},
+                #{item.productLabel},
+                #{item.boxLabel},
+                #{item.palletLabel},
+                #{item.palletQuantity},
+                #{item.extraPalletQuantity},
+                #{item.boxQuantity},
+                NOW(),
+                NOW()
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE 
+            order_id = VALUES(order_id),
+            business_code = VALUES(business_code),
+            business_type = VALUES(business_type),
+            quantity = VALUES(quantity),
+            product_label = VALUES(product_label),
+            box_label = VALUES(box_label),
+            pallet_label = VALUES(pallet_label),
+            pallet_quantity = VALUES(pallet_quantity),
+            extra_pallet_quantity = VALUES(extra_pallet_quantity),
+            box_quantity = VALUES(box_quantity),
+            updated_time = NOW()
+    </insert>
+
+    <!-- 根据系统业务单号查询业务信息 -->
+    <select id="queryBizInfoByBusinessCode" resultType="org.bsq.tms.fee.modules.accrual.domain.vo.ManualEntryBizInfoVO">
+        SELECT 
+            a.business_code AS businessCode,
+            a.business_type AS businessType,
+            a.order_type AS orderType,
+            a.vc_type AS vcType,
+            a.is_delivery_by_ec AS isDeliveryByEc,
+            if(c.country_code = 'GB', 'UK', c.country_code) AS countryCode,
+            c.warehouse_code AS warehouseCode,
+            c.warehouse_desc AS warehouseName,
+            a.channel_code AS channelCode,
+            a.isa,
+            a.billing_date AS billingDate,
+            a.shop_code AS shopCode,
+            s.shop_name AS shopName,
+            d.currency_code AS currencyCode,
+            a.overseas_order_code AS overseasOrderCode,
+            a.platform_order_code AS platformOrderCode,
+            b.overseas_sku AS overseasSku,
+            b.item
+        FROM warehouse_order a
+        LEFT JOIN warehouse_order_detail b ON a.id = b.order_id
+        left join base_warehouse c on a.warehouse_code = c.store_code
+        left join base_country d on if(c.country_code = 'GB', 'UK', c.country_code) = d.country_iso2 and d.is_active = 1
+        left join base_channel_shop s on a.shop_code = s.shop_code
+        WHERE a.business_code = #{businessCode} limit 1
+    </select>
+
+    <select id="queryWarehouseOrderByIsa"
+            resultType="org.bsq.tms.fee.modules.warehouseOrder.vo.WarehouseOrderDetailInfoVO">
+        select a.business_code,
+               a.business_type,
+               a.order_type,
+               a.vc_type,
+               a.is_delivery_by_ec,
+               a.country_code,
+               a.warehouse_code,
+               a.channel_code,
+               a.isa,
+               a.is_full_truck,
+               a.billing_date,
+               a.shop_code,
+               a.currency_code,
+               a.overseas_order_code,
+               a.platform_order_code,
+               a.tracking_number,
+               a.cabinet_quantity,
+               a.cabinet_type,
+               a.carrier_code,
+               a.shipping_method,
+               a.shipping_channel,
+               a.paid_time,
+               a.outbound_time,
+               a.fc_code,
+               b.overseas_sku,
+               b.item,
+               b.quantity,
+               b.product_label,
+               b.box_label,
+               b.pallet_label,
+               b.pallet_quantity,
+               b.box_quantity,
+               b.extra_pallet_quantity,
+               c.inner_box_gross_weight,
+               c.inner_box_height,
+               c.inner_box_long,
+               c.inner_box_wide,
+               c.old_sku as model,
+               (c.inner_box_height * c.inner_box_long * c.inner_box_wide * b.quantity) as volumeCm3
+        from warehouse_order a
+                 left join warehouse_order_detail b on a.id = b.order_id
+                 left join base_system_goods c on c.sku = b.item
+        where a.isa = #{isa} or a.tracking_number = #{isa}
+    </select>
+
+</mapper>

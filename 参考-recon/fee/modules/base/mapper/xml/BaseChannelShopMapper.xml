@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.base.mapper.BaseChannelShopMapper">
+
+    <select id="queryShopCompanyByShopCodes" resultType="org.bsq.tms.fee.modules.base.domain.dto.BaseChannelShopDTO">
+        select a.shop_code as shopCode,
+        a.shop_name as shopName,
+        b.company_name as registeredCompany
+        from base_channel_shop a
+        left join base_company b on a.company = b.id
+        where a.is_deleted = 0
+        <if test="shopCodes != null and shopCodes.size() > 0">
+            and a.shop_code in
+            <foreach collection="shopCodes" item="shopCode" close=")" open="(" separator=",">
+                #{shopCode}
+            </foreach>
+        </if>
+    </select>
+
+</mapper>
+

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.ecang.mapper.LogisticsTrialCalculationMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.ecang.domain.entity.LogisticsTrialCalculation">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="request_batch_no" property="requestBatchNo" jdbcType="VARCHAR"/>
+        <result column="customer_no" property="customerNo" jdbcType="VARCHAR"/>
+        <result column="request_product_code" property="requestProductCode" jdbcType="VARCHAR"/>
+        <result column="product_code" property="productCode" jdbcType="VARCHAR"/>
+        <result column="product_name" property="productName" jdbcType="VARCHAR"/>
+        <result column="product_name_lang2" property="productNameLang2" jdbcType="VARCHAR"/>
+        <result column="currency_code" property="currencyCode" jdbcType="VARCHAR"/>
+        <result column="total_price" property="totalPrice" jdbcType="DECIMAL"/>
+        <result column="total_rmb_price" property="totalRmbPrice" jdbcType="DECIMAL"/>
+        <result column="charged_weight" property="chargedWeight" jdbcType="DECIMAL"/>
+        <result column="weight_size_unit" property="weightSizeUnit" jdbcType="INTEGER"/>
+        <result column="effective_time" property="effectiveTime" jdbcType="VARCHAR"/>
+        <result column="income_zd_name" property="incomeZdName" jdbcType="VARCHAR"/>
+        <result column="remote_flag" property="remoteFlag" jdbcType="INTEGER"/>
+        <result column="fee_deviation" property="feeDeviation" jdbcType="INTEGER"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="updated_time" property="updatedTime" jdbcType="TIMESTAMP"/>
+        <result column="is_deleted" property="isDeleted" jdbcType="INTEGER"/>
+        <result column="created_by" property="createdBy" jdbcType="VARCHAR" />
+        <result column="updated_by" property="updatedBy" jdbcType="VARCHAR" />
+    </resultMap>
+
+    <!-- 批量插入 -->
+    <insert id="batchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tms_logistics_trial_calculation (
+            request_batch_no, customer_no, request_product_code, product_code, rule_id, rule_name,
+            product_name, product_name_lang2, currency_code, total_price,
+            total_rmb_price, charged_weight, weight_size_unit, effective_time,
+            income_zd_name, remote_flag, fee_deviation,
+            created_time, updated_time, is_deleted, created_by, updated_by
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.requestBatchNo}, #{item.customerNo}, #{item.requestProductCode}, #{item.productCode}, #{item.ruleId}, #{item.ruleName},
+                #{item.productName}, #{item.productNameLang2}, #{item.currencyCode}, #{item.totalPrice},
+                #{item.totalRmbPrice}, #{item.chargedWeight}, #{item.weightSizeUnit}, #{item.effectiveTime},
+                #{item.incomeZdName}, #{item.remoteFlag}, #{item.feeDeviation},
+                #{item.createdTime}, #{item.updatedTime}, 0, #{item.createdBy}, #{item.updatedBy}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 根据批次号查询 -->
+    <select id="selectByBatchNo" resultMap="BaseResultMap">
+        SELECT *
+        FROM tms_logistics_trial_calculation
+        WHERE request_batch_no = #{requestBatchNo}
+          AND deleted = 0
+        ORDER BY id
+    </select>
+
+</mapper>
+

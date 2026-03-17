@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.base.modules.storeInfo.mapper.BaseStoreInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="org.bsq.tms.base.modules.storeInfo.domain.BaseStoreInfo">
+        <id column="id" property="id"/>
+        <result column="handle_id" property="handleId"/>
+        <result column="store_id" property="storeId"/>
+        <result column="store_no" property="storeNo"/>
+        <result column="store_name" property="storeName"/>
+        <result column="store_type" property="storeType"/>
+        <result column="ns_store_id" property="nsStoreId"/>
+        <result column="ns_store_no" property="nsStoreNo"/>
+        <result column="ns_store_name" property="nsStoreName"/>
+        <result column="ns_store_type" property="nsStoreType"/>
+        <result column="parent" property="parent"/>
+        <result column="subsidiary" property="subsidiary"/>
+        <result column="logistics_type" property="logisticsType"/>
+        <result column="facilitator" property="facilitator"/>
+        <result column="seller_key" property="sellerKey"/>
+        <result column="seller_token" property="sellerToken"/>
+        <result column="country" property="country"/>
+        <result column="join_way" property="joinWay"/>
+        <result column="auth_flag" property="authFlag"/>
+        <result column="syn_flag" property="synFlag"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="create_user" property="createUser"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_user" property="updateUser"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="delete_flag" property="deleteFlag"/>
+        <result column="account_number" property="accountNumber"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="company" property="company"/>
+        <result column="soure_type" property="soureType"/>
+        <result column="shop_id" property="shopId"/>
+        <result column="country_code" property="countryCode"/>
+        <result column="store_code" property="storeCode"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id,
+        handle_id,
+        store_id,
+        store_no,
+        store_name,
+        store_type,
+        ns_store_id,
+        ns_store_no,
+        ns_store_name,
+        ns_store_type,
+        parent,
+        subsidiary,
+        logistics_type,
+        facilitator,
+        seller_key,
+        seller_token,
+        country,
+        join_way,
+        auth_flag,
+        syn_flag,
+        status,
+        create_time,
+        create_user,
+        create_by,
+        update_user,
+        update_time,
+        delete_flag,
+        account_number,
+        update_by,
+        company,
+        soure_type,
+        shop_id,
+        country_code,
+        store_code
+    </sql>
+
+</mapper>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.reconciliation.mapper.ReconDiffDetailMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.reconciliation.domain.entity.ReconDiffDetail">
+        <id property="id" column="id" />
+        <result property="reconViewId" column="recon_view_id" />
+        <result property="perspective" column="perspective" />
+        <result property="storageBillWideId" column="storage_bill_wide_id" />
+        <result property="feeAccrualSnapshotId" column="fee_accrual_snapshot_id" />
+        <result property="feeAccrualDetailId" column="fee_accrual_detail_id" />
+        <result property="diffType" column="diff_type" />
+        <result property="billValue" column="bill_value" />
+        <result property="accrualValue" column="accrual_value" />
+        <result property="unit" column="unit" />
+        <result property="billCurrency" column="bill_currency" />
+        <result property="accrualCurrency" column="accrual_currency" />
+        <result property="diffAmount" column="diff_amount" />
+        <result property="thresholdRatio" column="threshold_ratio" />
+        <result property="thresholdAbs" column="threshold_abs" />
+        <result property="hitFlag" column="hit_flag" />
+        <result property="remark" column="remark" />
+        <result property="createdTime" column="created_time" />
+        <result property="createdBy" column="created_by" />
+        <result property="updatedTime" column="updated_time" />
+        <result property="updatedBy" column="updated_by" />
+        <result property="isDeleted" column="is_deleted" />
+        <result property="tagSource" column="tag_source" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,recon_view_id,perspective,storage_bill_wide_id,fee_accrual_snapshot_id,fee_accrual_detail_id,
+        diff_type,bill_value,accrual_value,unit,bill_currency,
+        accrual_currency,diff_amount,threshold_ratio,threshold_abs,hit_flag,
+        remark,created_time,created_by,updated_time,updated_by,
+        is_deleted,tag_source
+    </sql>
+
+    <update id="updateTagSourceToUser">
+        UPDATE recon_diff_detail
+        SET tag_source = 1
+        WHERE recon_view_id = #{reconViewId}
+          AND perspective = #{perspective}
+    </update>
+
+    <!--
+        逻辑删除指定viewId+perspective的所有用户打标记录（is_deleted=1）
+        用于PUT接口清除旧的用户打标记录，为新的用户打标做准备
+    -->
+    <update id="deleteUserTags">
+        UPDATE recon_diff_detail
+        SET is_deleted = 1,
+            updated_time = NOW()
+        WHERE recon_view_id = #{reconViewId}
+          AND perspective = #{perspective}
+          AND tag_source = 1
+          AND is_deleted = 0
+    </update>
+
+    <!--
+        查询指定条件的记录（不区分tag_source）
+        用于PUT接口检查是否存在指定diff_type的记录
+        如果存在，可以更新该记录；如果不存在，需要插入新记录
+    -->
+    <select id="selectByViewIdAndDiffType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM recon_diff_detail
+        WHERE recon_view_id = #{reconViewId}
+          AND perspective = #{perspective}
+          AND diff_type = #{diffType}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <!--
+        查询指定viewId+perspective+tagSource的记录
+        用于GET接口和POST接口的优先级查询
+        优先查询用户打标记录（tag_source=1），如果没有再查询系统打标记录（tag_source=0）
+    -->
+    <select id="selectByViewIdAndPerspective" resultType="org.bsq.tms.fee.modules.reconciliation.domain.vo.ReconDiffDetailVO">
+        SELECT id, diff_type AS diffType,tag_source
+        FROM recon_diff_detail
+        WHERE recon_view_id = #{reconViewId}
+          AND perspective = #{perspective}
+          AND tag_source = #{tagSource}
+          AND is_deleted = 0
+    </select>
+
+    <!--
+        查询指定条件的用户打标记录（只查询 tag_source=1）
+        用于PUT接口检查是否存在用户打标的指定diff_type记录
+        如果存在，恢复 is_deleted=0；如果不存在，新增记录
+    -->
+    <select id="selectUserTagByViewIdAndDiffType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM recon_diff_detail
+        WHERE recon_view_id = #{reconViewId}
+          AND perspective = #{perspective}
+          AND diff_type = #{diffType}
+          AND tag_source = 1
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <!--
+        查询指定条件的记录（包括已逻辑删除的记录）
+        用于清空操作时查找CLEARED记录，即使已被逻辑删除也能找到
+        这样可以反复启用同一条CLEARED记录，而不是每次都新增
+    -->
+    <select id="selectByViewIdAndDiffTypeIncludeDeleted" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM recon_diff_detail
+        WHERE recon_view_id = #{reconViewId}
+          AND perspective = #{perspective}
+          AND diff_type = #{diffType}
+        LIMIT 1
+    </select>
+
+    <!--
+        查询指定条件的用户打标记录（包括已逻辑删除的记录）
+        用于PUT接口正常设置时查找用户打标记录，即使已被逻辑删除也能找到
+        这样可以反复启用同一条记录，而不是每次都新增
+    -->
+    <select id="selectUserTagByViewIdAndDiffTypeIncludeDeleted" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM recon_diff_detail
+        WHERE recon_view_id = #{reconViewId}
+          AND perspective = #{perspective}
+          AND diff_type = #{diffType}
+          AND tag_source = 1
+        LIMIT 1
+    </select>
+
+    <!--
+        批量查询差异明细（返回基础字段，供Java层处理优先级和CLEARED逻辑）
+        只查询用户打标(tag_source=1)和系统打标(tag_source=0)的记录
+        不处理优先级和CLEARED逻辑，由Java层处理
+    -->
+    <select id="selectBatchDetailList" resultType="org.bsq.tms.fee.modules.reconciliation.domain.vo.ReconDiffDetailVO">
+        SELECT 
+            recon_view_id AS reconViewId,
+            diff_type AS diffType,
+            tag_source AS tagSource
+        FROM recon_diff_detail
+        WHERE recon_view_id IN
+        <foreach collection="reconViewIds" item="viewId" open="(" separator="," close=")">
+            #{viewId}
+        </foreach>
+          AND perspective = #{perspective}
+          AND is_deleted = 0
+          AND tag_source IN (0, 1)
+        ORDER BY recon_view_id, tag_source DESC, diff_type ASC
+    </select>
+</mapper>

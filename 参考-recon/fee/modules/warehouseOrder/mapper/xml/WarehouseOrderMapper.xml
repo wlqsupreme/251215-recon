@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.warehouseOrder.mapper.WarehouseOrderMapper">
+
+    <!-- 批量插入或更新仓库单据（使用 ON DUPLICATE KEY UPDATE） -->
+    <insert id="insertOrUpdateBatch" parameterType="java.util.List">
+        INSERT INTO warehouse_order (
+            business_code,
+            business_type,
+            order_type,
+            vc_type,
+            country_code,
+            warehouse_code,
+            destination_warehouse_code,
+            channel_code,
+            isa,
+            is_full_truck,
+            is_delivery_by_ec,
+            billing_date,
+            shop_code,
+            currency_code,
+            overseas_order_code,
+            platform_order_code,
+            tracking_number,
+            cabinet_quantity,
+            cabinet_type,
+            carrier_code,
+            shipping_method,
+            shipping_channel,
+            paid_time,
+            outbound_time,
+            arn,
+            logistics_supplier,
+            estimated_arrivel_time,
+            fc_code,
+            created_time,
+            updated_time
+        ) VALUES 
+        <foreach collection="orderList" item="item" separator=",">
+            (
+                #{item.businessCode},
+                #{item.businessType},
+                #{item.orderType},
+                #{item.vcType},
+                #{item.countryCode},
+                #{item.warehouseCode},
+                #{item.destinationWarehouseCode},
+                #{item.channelCode},
+                #{item.isa},
+                #{item.isFullTruck},
+                #{item.isDeliveryByEc},
+                #{item.billingDate},
+                #{item.shopCode},
+                #{item.currencyCode},
+                #{item.overseasOrderCode},
+                #{item.platformOrderCode},
+                #{item.trackingNumber},
+                #{item.cabinetQuantity},
+                #{item.cabinetType},
+                #{item.carrierCode},
+                #{item.shippingMethod},
+                #{item.shippingChannel},
+                #{item.paidTime},
+                #{item.outboundTime},
+                #{item.arn},
+                #{item.logisticsSupplier},
+                #{item.estimatedArrivelTime},
+                #{item.fcCode},
+                NOW(),
+                NOW()
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE 
+            order_type = VALUES(order_type),
+            vc_type = VALUES(vc_type),
+            country_code = VALUES(country_code),
+            warehouse_code = VALUES(warehouse_code),
+            channel_code = VALUES(channel_code),
+            isa = VALUES(isa),
+            is_full_truck = VALUES(is_full_truck),
+            is_delivery_by_ec = VALUES(is_delivery_by_ec),
+            billing_date = VALUES(billing_date),
+            shop_code = VALUES(shop_code),
+            currency_code = VALUES(currency_code),
+            overseas_order_code = VALUES(overseas_order_code),
+            platform_order_code = VALUES(platform_order_code),
+            tracking_number = VALUES(tracking_number),
+            cabinet_quantity = VALUES(cabinet_quantity),
+            cabinet_type = VALUES(cabinet_type),
+            carrier_code = VALUES(carrier_code),
+            shipping_method = VALUES(shipping_method),
+            shipping_channel = VALUES(shipping_channel),
+            paid_time = VALUES(paid_time),
+            outbound_time = VALUES(outbound_time),
+            updated_time = NOW()
+    </insert>
+
+    <!-- 查询出入库数据用于费用计提 -->
+    <select id="queryOutboundDataForAccrual" resultType="java.util.Map">
+        SELECT
+        -- 主表字段
+        wo.id as order_id,
+        wo.business_code,
+        wo.business_type,
+        wo.order_type,
+        wo.vc_type,
+        wo.is_delivery_by_ec,
+        wo.country_code,
+        wo.warehouse_code,
+        wo.destination_warehouse_code,
+        wo.channel_code,
+        wo.isa,
+        wo.is_full_truck,
+        wo.billing_date,
+        wo.shop_code,
+        wo.currency_code,
+        wo.overseas_order_code,
+        wo.platform_order_code,
+        wo.tracking_number,
+        wo.cabinet_quantity,
+        wo.cabinet_type,
+        wo.carrier_code as carrier,
+        wo.shipping_method,
+        wo.shipping_channel,
+        wo.paid_time,
+        wo.outbound_time,
+        wo.arn,
+        wo.logistics_supplier,
+        wo.estimated_arrivel_time,
+        wo.fc_code,
+        wo.created_time,
+        wo.updated_time,
+
+        -- 明细表字段
+        wod.id as detail_id,
+        wod.overseas_sku,
+        wod.item,
+        wod.quantity,
+        wod.product_label,
+        wod.box_label,
+        wod.pallet_label,
+        wod.pallet_quantity,
+        wod.extra_pallet_quantity,
+        wod.box_quantity,
+
+        -- 维表关联字段
+        bw.warehouse_desc as warehouse_name,
+        bs.sp_name as service_provider_name,
+        bs.sp_code as service_provider_code,
+        bsg.product_line,
+        bsg.big_type as category_lv1,
+        bsg.small_type as category_lv3,
+        bsg.old_sku as model,
+        bsg.inner_box_long as length_cm,
+        bsg.inner_box_wide as width_cm,
+        bsg.inner_box_height as height_cm,
+        bsg.inner_box_gross_weight as weight_kg,
+        bsg.inner_box_long_inch as length_inch,
+        bsg.inner_box_wide_inch as width_inch,
+        bsg.inner_box_height_inch as height_inch,
+        bsg.inner_box_gross_weight_lbs as weight_lbs,
+        (bsg.inner_box_long * bsg.inner_box_wide * bsg.inner_box_height) as volume_cm3
+
+        FROM warehouse_order wo
+        INNER JOIN warehouse_order_detail wod ON wo.id = wod.order_id
+        LEFT JOIN base_warehouse bw ON wo.warehouse_code = bw.warehouse_code
+        AND bw.is_deleted = 0
+        LEFT JOIN base_supplier bs ON wo.logistics_supplier = bs.sp_code
+        AND bs.is_deleted = 0
+        LEFT JOIN base_system_goods bsg ON wod.item = bsg.sku
+
+        WHERE 1=1
+        AND wo.billing_date = #{billingDate}
+        AND wo.updated_time &gt;= #{startTime}
+        AND wo.updated_time &lt;= #{endTime}
+        <if test="warehouseCode != null and warehouseCode != ''">
+            AND wo.warehouse_code = #{warehouseCode}
+        </if>
+
+        ORDER BY wo.updated_time ASC, wo.id ASC, wod.id ASC
+    </select>
+
+    <!-- 查询指定日期的最早计提时间 -->
+    <select id="getEarliestAccrualTime" resultType="java.time.LocalDateTime">
+        SELECT MIN(billing_date)
+        FROM warehouse_order a
+        inner join warehouse_order_detail b on a.id = b.order_id
+        WHERE b.updated_time >= #{billingDate}
+    </select>
+
+    <!-- 根据ISA号查询订单明细 -->
+    <select id="queryOrderDetailsByIsa" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.IsaOrderDetailDTO">
+        SELECT
+            wo.id as orderId,
+            wod.id as detailId,
+            wod.item,
+            wod.overseas_sku as overseasSku,
+            wod.quantity,
+            wo.isa,
+            wo.tracking_number as trackingNo,
+            wo.business_code as businessCode,
+            wo.warehouse_code as warehouseCode,
+            wo.fc_code as fcCode,
+            wo.carrier_code as carrierCode,
+            wo.shipping_method as shippingMethod,
+            wo.shipping_channel as shippingChannel,
+            wod.pallet_quantity as palletQty,
+            wod.extra_pallet_quantity as extraPalletQty,
+            -- 商品维度信息（长宽高、重量）
+            bsg.inner_box_long as lengthCm,
+            bsg.inner_box_wide as widthCm,
+            bsg.inner_box_height as heightCm,
+            bsg.inner_box_gross_weight as weightKg,
+            bsg.inner_box_long_inch as lengthIn,
+            bsg.inner_box_wide_inch as widthIn,
+            bsg.inner_box_height_inch as heightIn,
+            bsg.inner_box_gross_weight_lbs as weightLbs,
+            -- 体积计算：长*宽*高/1000000 转换为m³
+            CASE 
+                WHEN bsg.inner_box_long IS NOT NULL AND bsg.inner_box_wide IS NOT NULL AND bsg.inner_box_height IS NOT NULL
+                THEN (bsg.inner_box_long * bsg.inner_box_wide * bsg.inner_box_height)
+                ELSE NULL
+            END as volumeCbm
+        FROM warehouse_order wo
+        INNER JOIN warehouse_order_detail wod ON wo.id = wod.order_id
+        LEFT JOIN base_system_goods bsg ON wod.item = bsg.sku
+        <where>
+             <choose>
+                 <when test="queryType != null and queryType == 1">
+                     and wo.tracking_number = #{queryStr}
+                 </when>
+                 <when test="queryType != null and queryType == 2">
+                     and wo.isa = #{queryStr}
+                 </when>
+             </choose>
+        </where>
+        ORDER BY wo.id ASC, wod.id ASC
+    </select>
+
+    <select id="getSupplerInfoByWarehouseCode" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.CarrierInfoDTO">
+        select
+            bs.short_name as supplierName,
+            sc.name      as payCompanyName,
+            s.sp_code    as supplierCode
+        from base_warehouse w
+        LEFT JOIN base_supplier s ON w.warehouse_service = s.sp_code AND s.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier_bind_ec bind ON s.id = bind.base_supplier_id AND bind.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier bs ON bind.bestqi_suppliper_id = bs.id AND bs.is_deleted = 0
+        left join base_bestqi_supplier_bind_pay_company bpc on bs.id = bpc.bestqi_suppliper_id and bpc.is_deleted=0
+        left join base_bestqi_supplier_company sc on bpc.bestqi_suppliper_company_id=sc.id and sc.is_deleted=0
+        where w.store_code=#{warehouseCode} limit 1
+    </select>
+
+    <select id="batchGetSupplerInfoByWarehouseCodes" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.CarrierInfoDTO">
+        select
+            w.store_code as warehouseCode,
+            bs.short_name as supplierName,
+            sc.name      as payCompanyName,
+            s.sp_code    as supplierCode
+        from base_warehouse w
+        LEFT JOIN base_supplier s ON w.warehouse_service = s.sp_code AND s.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier_bind_ec bind ON s.id = bind.base_supplier_id AND bind.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier bs ON bind.bestqi_suppliper_id = bs.id AND bs.is_deleted = 0
+        left join base_bestqi_supplier_bind_pay_company bpc on bs.id = bpc.bestqi_suppliper_id and bpc.is_deleted=0
+        left join base_bestqi_supplier_company sc on bpc.bestqi_suppliper_company_id=sc.id and sc.is_deleted=0
+        where w.store_code in
+        <foreach collection="warehouseCodes" item="warehouseCode" open="(" separator="," close=")">
+            #{warehouseCode}
+        </foreach>
+    </select>
+
+    <!-- 统计符合条件的唯一订单数量（按 business_code 去重） -->
+    <select id="countDistinctBusinessOrders" resultType="int">
+        SELECT COUNT(DISTINCT wo.business_code)
+        FROM warehouse_order wo
+        inner join warehouse_order_detail wod on wo.id = wod.order_id
+        WHERE 1=1
+            <if test="billingDate != null">
+                AND wo.billing_date = #{billingDate}
+            </if>
+            <if test="businessCodeList != null and businessCodeList.size() > 0">
+                AND wo.business_code IN <foreach collection="businessCodeList" item="businessCode" open="(" separator="," close=")">#{businessCode}</foreach>
+            </if>
+            <if test="warehouseCode != null and warehouseCode != ''">
+                AND wo.warehouse_code = #{warehouseCode}
+            </if>
+            <if test="startDate != null">
+                AND wod.updated_time &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND wod.updated_time &lt;= #{endDate}
+            </if>
+    </select>
+
+    <!-- 分批查询出入库数据用于费用计提（按 business_code 维度分页） -->
+    <!-- 使用派生表（Derived Table）+ JOIN 方式，避免 MySQL 不支持 LIMIT IN 子查询的问题 -->
+    <select id="queryOutboundDataForAccrualBatch" resultType="java.util.Map">
+        SELECT
+            -- 主表字段
+            wo.id as order_id,
+            wo.business_code,
+            wo.business_type,
+            wo.order_type,
+            wo.vc_type,
+            wo.is_delivery_by_ec,
+            wo.country_code,
+            wo.warehouse_code,
+            wo.destination_warehouse_code,
+            wo.channel_code,
+            wo.isa,
+            wo.is_full_truck,
+            wo.billing_date,
+            wo.shop_code,
+            wo.currency_code,
+            wo.overseas_order_code,
+            wo.platform_order_code,
+            wo.tracking_number,
+            wo.cabinet_quantity,
+            wo.cabinet_type,
+            wo.carrier_code as carrier,
+            wo.shipping_method,
+            wo.shipping_channel,
+            wo.paid_time,
+            wo.outbound_time,
+            wo.arn,
+            wo.logistics_supplier,
+            wo.estimated_arrivel_time,
+            wo.fc_code,
+            wo.created_time,
+            wo.updated_time,
+
+            -- 明细表字段
+            wod.id as detail_id,
+            wod.overseas_sku,
+            wod.item,
+            wod.quantity,
+            wod.product_label,
+            wod.box_label,
+            wod.pallet_label,
+            wod.pallet_quantity,
+            wod.extra_pallet_quantity,
+            wod.box_quantity,
+
+            -- 维表关联字段
+            bw.warehouse_desc as warehouse_name,
+            bs.sp_name as service_provider_name,
+            bs.sp_code as service_provider_code,
+            bsg.product_line,
+            bsg.big_type as category_lv1,
+            bsg.small_type as category_lv3,
+            bsg.old_sku as model,
+            bsg.inner_box_long as length_cm,
+            bsg.inner_box_wide as width_cm,
+            bsg.inner_box_height as height_cm,
+            bsg.inner_box_gross_weight as weight_kg,
+            bsg.inner_box_long_inch as length_inch,
+            bsg.inner_box_wide_inch as width_inch,
+            bsg.inner_box_height_inch as height_inch,
+            bsg.inner_box_gross_weight_lbs as weight_lbs,
+            (bsg.inner_box_long * bsg.inner_box_wide * bsg.inner_box_height) as volume_cm3
+
+        FROM warehouse_order wo
+        <!-- 使用派生表 JOIN 实现分页，按 business_code 维度分页 -->
+        INNER JOIN (
+            SELECT DISTINCT sub_wo.business_code
+            FROM warehouse_order sub_wo
+            INNER JOIN warehouse_order_detail sub_wod ON sub_wo.id = sub_wod.order_id
+            WHERE 1=1
+                <if test="billingDate != null">
+                   AND sub_wo.billing_date = #{billingDate}
+                </if>
+                <if test="startDate != null">
+                    AND sub_wod.updated_time &gt;= #{startDate}
+                </if>
+                <if test="endDate != null">
+                    AND sub_wod.updated_time &lt;= #{endDate}
+                </if>
+                <if test="warehouseCode != null and warehouseCode != ''">
+                    AND sub_wo.warehouse_code = #{warehouseCode}
+                </if>
+                <if test="businessCodeList != null and businessCodeList.size() > 0">
+                    AND sub_wo.business_code IN <foreach collection="businessCodeList" item="businessCode" open="(" separator="," close=")">#{businessCode}</foreach>
+                </if>
+            ORDER BY sub_wo.business_code
+            LIMIT #{limit} OFFSET #{offset}
+        ) batch_orders ON wo.business_code = batch_orders.business_code
+        INNER JOIN warehouse_order_detail wod ON wo.id = wod.order_id
+        LEFT JOIN base_warehouse bw ON wo.warehouse_code = bw.warehouse_code
+            AND bw.is_deleted = 0
+        LEFT JOIN base_supplier bs ON wo.logistics_supplier = bs.sp_code
+            AND bs.is_deleted = 0
+        LEFT JOIN base_system_goods bsg ON wod.item = bsg.sku
+        WHERE 1=1
+              <if test="billingDate != null">
+                  AND wo.billing_date = #{billingDate}
+              </if>
+              <if test="startDate != null">
+                AND wod.updated_time &gt;= #{startDate}
+              </if>
+              <if test="endDate != null">
+                AND wod.updated_time &lt;= #{endDate}
+              </if>
+            <if test="warehouseCode != null and warehouseCode != ''">
+                AND wo.warehouse_code = #{warehouseCode}
+            </if>
+            <if test="businessCodeList != null and businessCodeList.size() > 0">
+                AND wo.business_code IN <foreach collection="businessCodeList" item="businessCode" open="(" separator="," close=")">#{businessCode}</foreach>
+            </if>
+        ORDER BY wo.business_code, wo.business_type, wo.id ASC, wod.id ASC
+    </select>
+
+</mapper>

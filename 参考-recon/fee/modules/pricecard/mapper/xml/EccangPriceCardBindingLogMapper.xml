@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.pricecard.mapper.EccangPriceCardBindingLogMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.pricecard.domain.entity.EccangPriceCardBindingLog">
+        <id column="id" property="id" />
+        <result column="price_card_id" property="priceCardId" />
+        <result column="warehouse_id" property="warehouseId" />
+        <result column="ec_price_card_id" property="ecPriceCardId" />
+        <result column="is_deleted" property="isDeleted" />
+        <result column="created_time" property="createdTime" />
+        <result column="updated_time" property="updatedTime" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, price_card_id, warehouse_id, ec_price_card_id, is_deleted, created_time, updated_time, created_by, updated_by
+    </sql>
+
+</mapper>

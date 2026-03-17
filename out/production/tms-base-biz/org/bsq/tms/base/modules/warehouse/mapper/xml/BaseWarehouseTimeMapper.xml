@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.base.modules.warehouse.mapper.BaseWarehouseTimeMapper">
+
+    <!-- 根据仓库ID查询时间配置 -->
+    <select id="selectByWarehouseId" resultType="org.bsq.tms.base.modules.warehouse.domain.vo.BaseWarehouseTimeVO">
+        SELECT
+            base_warehouse_id AS baseWarehouseId,
+            tz_winter AS tzWinter,
+            tz_summer AS tzSummer,
+            cutoff_time AS cutoffTime,
+            overtime_mask AS overtimeMask
+        FROM base_warehouse_time
+        WHERE base_warehouse_id = #{baseWarehouseId}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+</mapper>
+

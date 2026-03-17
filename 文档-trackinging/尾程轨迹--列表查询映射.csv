@@ -1,0 +1,29 @@
+列表表头,建议来源表,字段,,,查询组件,查询条件,字段说明,表,字段 / 过滤方式
+跟踪号,tracking_outbound_order（或detail冗余）,tracking_number,,,组件一,跟踪号,支持单个搜到和批量搜索，每次最多搜200条 （精准）,tracking_outbound_order（或detail冗余）,tracking_number（支持单个/批量 in，按PRD“最多200条”）
+出库单号,tracking_outbound_order（或detail冗余）,output_order_code,,,,出库单号,,tracking_outbound_order（或detail冗余）,output_order_code（单个/批量 in）
+,,,,,,订单号(平台参考号）,,tracking_outbound_order,platform_order_code（单个/批量 in）
+仓库,tracking_outbound_order,warehouse_code,,,,订单号(系统订单号）,,tracking_outbound_order,business_order_codeCOMMENT '海外仓单号/易仓单号'
+订单号(平台参考号),tracking_outbound_order,platform_order_code,,,组件二,仓库,输入关键词，支持模糊搜索,tracking_outbound_order,warehouse_code（like/模糊）
+订单号(系统订单号),tracking_outbound_order,business_order_codeCOMMENT '海外仓单号/易仓单号',,,组件三,付款时间,默认选中近3个月 （前端显性展示）,tracking_outbound_order,paid_time（between）
+轨迹状态,tracking_outbound_order_detail,"优先返回子状态，无数据返回父状态：COALESCE(logistics_sub_status, logistics_status)",,,,订单归属日期,时间范围 yyyy-mm-dd (精确度00:00:00-23:59:59),tracking_outbound_order_detail,order_assign_date（between，date）
+异常状态,tracking_outbound_order_detail,"优先返回子状态，无数据返回父状态：COALESCE(abnormal_sub_status, abnormal_status)",,,,审核完成时间,时间范围 yyyy-mm-dd (精确度00:00:00-23:59:59),tracking_outbound_order,verify_date（between）
+,,,,,,出库时间,时间范围 yyyy-mm-dd (精确度00:00:00-23:59:59),tracking_outbound_order,outbound_time（between）
+店铺,tracking_outbound_order,shop_code=base_channel_shop表shop_code->shop_name,,,,上网时间,时间范围 yyyy-mm-dd (精确度00:00:00-23:59:59),tracking_outbound_order_detail,online_time（between）
+销售渠道,tracking_outbound_order,channel_code,,,,签收时间,时间范围 yyyy-mm-dd (精确度00:00:00-23:59:59),tracking_outbound_order,sign_time（between）
+承运商,tracking_outbound_order,carrier_name,,,组件四,承运商,输入关键词，支持模糊搜索,tracking_outbound_order,carrier_name（like/模糊）
+物流方式,tracking_outbound_order,shipping_method_name确认对应COMMENT '运输方式名称',,,组件五,异常标签（一级）,多选，出库超时、上网超时、物流停滞、签收超时,tracking_abnormal_label,前端请求应返回最小维度标签
+付款时间,tracking_outbound_order,paid_time,,,,,,,后端做归一化处理，
+订单归属日期,tracking_outbound_order_detail,order_assign_date,,,,异常标签（二级）,根据一级标签带出,tracking_abnormal_label,根据前端传回的数据后期要继续调整
+,,,,,组件六,销售渠道,多选，可选项：OMS基础数据；参考OMS出库单页面：Amazon-SC、Amazon-VC,tracking_outbound_order,channel_code（多选 in）
+审核完成时间,tracking_outbound_order,verify_date,,,组件十,出库类型,多选，可选项：OMS出库类型（额外增加一个“Amazon多渠道发货”用于搜索来自Amazon多渠道的订单）,tracking_outbound_order,outbound_order_type（多选 in）
+出库时间,tracking_outbound_order,outbound_time,,,组件九,VC类型,单选，PREPAID、 COLLECT 、 DF,tracking_outbound_order,vc_type（单选：PREPAID/COLLECT/DF）
+上网时间,tracking_outbound_order_detail,online_time,,,组件七,物流方式,多选，来自列表中所有物流方式,tracking_outbound_order,shipping_method_name（多选 in） 可能要做列表下拉接口，现在先不管
+,,,,,组件八,店铺,多选，OMS所有启用中的店铺,tracking_outbound_order,shop_code（多选 in）
+签收时间,tracking_outbound_order _detail,sign_time,,,组件十一,查询轨迹（已查询/未查询）,单选，已查询或未查询,tracking_logistics_track_detail,api_type tinyintCOMMENT '数据来源(2:Fedex/1:17Track)'
+,,,,,,,,,
+签收时长(H),tracking_outbound_order_detail,sign_duration,,,,,,,
+异常标签,tracking_abnormal_label,"优先返回子状态，无数据返回父状态COALESCE(exception_flag_level2, exception_flag_level1)",,,,,,,
+物流轨迹最后更新时间,tracking_outbound_order _detail,tracking_last_update_time,,,,,,,
+出库单类型,tracking_outbound_order,outbound_order_type,,,,,,,
+VC类型,tracking_outbound_order,vc_type,,,,,,,
+邮编,tracking_outbound_order,postal_code,,,,,,,

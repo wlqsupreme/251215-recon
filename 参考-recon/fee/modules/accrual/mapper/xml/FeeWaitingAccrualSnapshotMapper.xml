@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.accrual.mapper.FeeWaitingAccrualSnapshotMapper">
+
+    <!-- 将指定 business_code 列表的旧快照标记为待归档（排除当前批次新插入的ID） -->
+    <update id="updateWaitingArchiveStatusByBusinessCodesExcludingIds">
+        UPDATE fee_waiting_accrual_snapshot
+        SET archive_status = #{archiveStatus},
+        updated_time = NOW()
+        WHERE archive_status = 0
+        <if test="businessCodes != null and businessCodes.size() > 0">
+            AND business_code IN
+            <foreach collection="businessCodes" item="code" open="(" separator="," close=")">
+                #{code}
+            </foreach>
+        </if>
+        <if test="excludeIds != null and excludeIds.size() > 0">
+            AND id NOT IN
+            <foreach collection="excludeIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+    </update>
+
+</mapper>

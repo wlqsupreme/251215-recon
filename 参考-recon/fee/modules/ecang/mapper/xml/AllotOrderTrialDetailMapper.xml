@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.ecang.mapper.AllotOrderTrialDetailMapper">
+
+    <insert id="batchInsert">
+        INSERT INTO allot_order_trail_detail (
+        allot_order_trail_id, fee_type, expense_type, expense_amount,
+        unit_price, currency_code, currency_rate, rmb_amount,
+        remark, expense_type_dict_text
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.allotOrderTrailId}, #{item.feeType}, #{item.expenseType}, #{item.expenseAmount},
+            #{item.unitPrice}, #{item.currencyCode}, #{item.currencyRate}, #{item.rmbAmount},
+            #{item.remark}, #{item.expenseTypeDictText}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.accrual.mapper.FeeAccrualFeeMappingMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.accrual.domain.entity.FeeAccrualFeeMapping">
+        <id property="id" column="id" />
+        <result property="spCode" column="sp_code" />
+        <result property="chargeItem" column="charge_item" />
+        <result property="feeType" column="fee_type" />
+        <result property="feeName" column="fee_name" />
+        <result property="unit" column="unit" />
+        <result property="bsqFeeCode" column="bsq_fee_code" />
+        <result property="financeCategoryCode" column="finance_category_code" />
+        <result property="status" column="status" />
+        <result property="lastUpdatedFrom" column="last_updated_from" />
+        <result property="createdBy" column="created_by" />
+        <result property="createdTime" column="created_time" />
+        <result property="updatedBy" column="updated_by" />
+        <result property="updatedTime" column="updated_time" />
+        <result property="isDeleted" column="is_deleted" />
+    </resultMap>
+
+    <!-- 费用映射列表查询（关联3个表：base_supplier + 2个分类表） -->
+    <select id="queryFeeMappingList" resultType="org.bsq.tms.fee.modules.accrual.domain.dto.FeeMappingListQueryResultDTO">
+        SELECT DISTINCT
+            fm.id,
+            fm.sp_code,
+            s.sp_name,
+            fm.charge_item,
+            fm.fee_type,
+            fm.fee_name,
+            fm.unit,
+            fm.bsq_fee_code,
+            fm.finance_category_code,
+            fm.status,
+            fm.updated_time,
+            bsq_cat.category_path AS bsq_category_path,
+            fin_cat.category_name AS finance_category_name
+        FROM fee_accrual_fee_mapping fm
+        LEFT JOIN base_supplier s ON fm.sp_code = s.sp_code 
+            AND s.is_deleted = 0
+        LEFT JOIN fee_accrual_fee_mapping_category bsq_cat 
+            ON fm.bsq_fee_code = bsq_cat.category_code
+            AND bsq_cat.category_type = 'FEE'
+            AND bsq_cat.status = 1
+            AND bsq_cat.is_deleted = 0
+        LEFT JOIN fee_accrual_fee_mapping_category fin_cat 
+            ON fm.finance_category_code = fin_cat.category_code
+            AND fin_cat.category_type = 'FINANCE'
+            AND fin_cat.status = 1
+            AND fin_cat.is_deleted = 0
+        WHERE fm.is_deleted = 0
+        <if test="param.status != null">
+            AND fm.status = #{param.status}
+        </if>
+        <if test="param.spCode != null and param.spCode != ''">
+            AND fm.sp_code = #{param.spCode}
+        </if>
+        <!-- 分类筛选条件：放在主表WHERE条件中，避免JOIN产生笛卡尔积 -->
+        <if test="param.bsqFeeCodeList != null and param.bsqFeeCodeList.size() > 0">
+            AND fm.bsq_fee_code IN
+            <foreach collection="param.bsqFeeCodeList" item="code" open="(" separator="," close=")">
+                #{code}
+            </foreach>
+        </if>
+        <if test="param.financeCategoryCodeList != null and param.financeCategoryCodeList.size() > 0">
+            AND fm.finance_category_code IN
+            <foreach collection="param.financeCategoryCodeList" item="code" open="(" separator="," close=")">
+                #{code}
+            </foreach>
+        </if>
+        ORDER BY fm.updated_time DESC
+    </select>
+
+    <!-- 根据费用分类和费用项查询BSQ费用编码 -->
+    <select id="queryBsqFeeCode" resultType="java.lang.String">
+        SELECT fm.bsq_fee_code
+        FROM fee_accrual_fee_mapping fm
+        WHERE fm.is_deleted = 0
+          AND fm.status = 1
+          AND fm.fee_type = #{feeType}
+          AND fm.fee_name = #{feeName}
+        LIMIT 1
+    </select>
+
+    <!-- 批量查询BSQ费用编码 -->
+    <select id="batchQueryBsqFeeCodes" resultType="java.util.HashMap">
+        SELECT
+            fm.fee_name AS feeItem,
+            fm.bsq_fee_code AS bsqFeeCode
+        FROM fee_accrual_fee_mapping fm
+        WHERE fm.is_deleted = 0
+          AND fm.status = 1
+          AND fm.fee_type = #{feeCategory}
+          <if test="feeItems != null and feeItems.size() > 0">
+              AND fm.fee_name IN
+              <foreach collection="feeItems" item="item" open="(" separator="," close=")">
+                  #{item}
+              </foreach>
+          </if>
+    </select>
+</mapper>

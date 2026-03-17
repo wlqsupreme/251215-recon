@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.ecang.mapper.AllotOrderTrialMapper">
+    <insert id="batchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO allot_order_trail (
+        batch_no, user_account, order_sn, allot_rule_id,
+        allot_rule_name, allot_level, warehouse_id, warehouse_code,
+        warehouse_name, shipping_method, shipping_method_name, total_fee,
+        total_fee_currency_code, basic_fee, basic_fee_currency_code,
+        other_fee, other_fee_currency_code, operating_fee, operating_fee_currency_code,
+        time_avg, inventory_cycle, sku_sellable_json, trial_type, remark, is_success,
+        operating_fee_json, price_trial_json, execution_time
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.batchNo}, #{item.userAccount}, #{item.orderSn}, #{item.allotRuleId},
+            #{item.allotRuleName}, #{item.allotLevel}, #{item.warehouseId}, #{item.warehouseCode},
+            #{item.warehouseName}, #{item.shippingMethod}, #{item.shippingMethodName}, #{item.totalFee},
+            #{item.totalFeeCurrencyCode}, #{item.basicFee}, #{item.basicFeeCurrencyCode},
+            #{item.otherFee}, #{item.otherFeeCurrencyCode}, #{item.operatingFee}, #{item.operatingFeeCurrencyCode},
+            #{item.timeAvg}, #{item.inventoryCycle}, #{item.skuSellableJson}, #{item.trialType}, #{item.remark}, #{item.isSuccess},
+            #{item.operatingFeeJson}, #{item.priceTrialJson}, #{item.executionTime}
+            )
+        </foreach>
+    </insert>
+</mapper>

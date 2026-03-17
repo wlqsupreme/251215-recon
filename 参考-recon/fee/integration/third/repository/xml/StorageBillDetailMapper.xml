@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.integration.third.repository.StorageBillDetailMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="StorageBillDetailHjResultMap" type="org.bsq.tms.fee.integration.third.entity.StorageBillDetailHj">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="org_name" property="orgName" jdbcType="VARCHAR"/>
+        <result column="org_warehouse_code" property="orgWarehouseCode" jdbcType="VARCHAR"/>
+        <result column="bill_no" property="billNo" jdbcType="VARCHAR"/>
+        <result column="transaction_no" property="transactionNo" jdbcType="VARCHAR"/>
+        <result column="settlement_name" property="settlementName" jdbcType="VARCHAR"/>
+        <result column="line_code" property="lineCode" jdbcType="VARCHAR"/>
+        <result column="line_name" property="lineName" jdbcType="VARCHAR"/>
+        <result column="sku" property="sku" jdbcType="VARCHAR"/>
+        <result column="height" property="height" jdbcType="DOUBLE"/>
+        <result column="length" property="length" jdbcType="DOUBLE"/>
+        <result column="width" property="width" jdbcType="DOUBLE"/>
+        <result column="weight" property="weight" jdbcType="DOUBLE"/>
+        <result column="inventory_type" property="inventoryType" jdbcType="VARCHAR"/>
+        <result column="batch_no" property="batchNo" jdbcType="VARCHAR"/>
+        <result column="source_no" property="sourceNo" jdbcType="VARCHAR"/>
+        <result column="storage_days" property="storageDays" jdbcType="DOUBLE"/>
+        <result column="inventory_qty" property="inventoryQty" jdbcType="INTEGER"/>
+        <result column="count" property="count" jdbcType="DOUBLE"/>
+        <result column="unit" property="unit" jdbcType="VARCHAR"/>
+        <result column="cost" property="cost" jdbcType="DOUBLE"/>
+        <result column="currency" property="currency" jdbcType="VARCHAR"/>
+        <result column="settle_remark" property="settleRemark" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="error_message" property="errorMessage" jdbcType="VARCHAR"/>
+        <result column="stockin_at" property="stockinAt" jdbcType="TIMESTAMP"/>
+        <result column="snapshot_at" property="snapshotAt" jdbcType="DATE"/>
+        <result column="charge_at" property="chargeAt" jdbcType="TIMESTAMP"/>
+        <result column="settlement_at" property="settlementAt" jdbcType="TIMESTAMP"/>
+        <result column="book_at" property="bookAt" jdbcType="TIMESTAMP"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+        <result column="updated_at" property="updatedAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        id, org_name, org_warehouse_code, bill_no, transaction_no, settlement_name,
+        line_code, line_name, sku, height, length, width, weight, inventory_type,
+        batch_no, source_no, storage_days, inventory_qty, count, unit, cost,
+        currency, settle_remark, remark, error_message, stockin_at, snapshot_at,
+        charge_at, settlement_at, book_at, created_at, updated_at
+    </sql>
+
+    <!-- 插入恒健仓储费账单明细 -->
+    <insert id="insert" parameterType="org.bsq.tms.fee.integration.third.entity.StorageBillDetailHj" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO storage_bill_detail_hj (
+            org_name, org_warehouse_code, bill_no, transaction_no, settlement_name,
+            line_code, line_name, sku, height, length, width, weight, inventory_type,
+            batch_no, source_no, storage_days, inventory_qty, count, unit, cost,
+            currency, settle_remark, remark, error_message, stockin_at, snapshot_at,
+            charge_at, settlement_at, book_at, created_at, updated_at
+        ) VALUES (
+            #{orgName}, #{orgWarehouseCode}, #{billNo}, #{transactionNo}, #{settlementName},
+            #{lineCode}, #{lineName}, #{sku}, #{height}, #{length}, #{width}, #{weight}, #{inventoryType},
+            #{batchNo}, #{sourceNo}, #{storageDays}, #{inventoryQty}, #{count}, #{unit}, #{cost},
+            #{currency}, #{settleRemark}, #{remark}, #{errorMessage}, #{stockinAt}, #{snapshotAt},
+            #{chargeAt}, #{settlementAt}, #{bookAt}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <!-- 批量插入恒健仓储费账单明细（存在则更新，不存在则插入） -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO storage_bill_detail_hj (
+            org_name, org_warehouse_code, bill_no, transaction_no, settlement_name,
+            line_code, line_name, sku, height, length, width, weight, inventory_type,
+            batch_no, source_no, storage_days, inventory_qty, count, unit, cost,
+            currency, settle_remark, remark, error_message, stockin_at, snapshot_at,
+            charge_at, settlement_at, book_at, created_at, updated_at
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.orgName}, #{item.orgWarehouseCode}, #{item.billNo}, #{item.transactionNo}, #{item.settlementName},
+                #{item.lineCode}, #{item.lineName}, #{item.sku}, #{item.height}, #{item.length}, #{item.width}, #{item.weight}, #{item.inventoryType},
+                #{item.batchNo}, #{item.sourceNo}, #{item.storageDays}, #{item.inventoryQty}, #{item.count}, #{item.unit}, #{item.cost},
+                #{item.currency}, #{item.settleRemark}, #{item.remark}, #{item.errorMessage}, #{item.stockinAt}, #{item.snapshotAt},
+                #{item.chargeAt}, #{item.settlementAt}, #{item.bookAt}, #{item.createdAt}, #{item.updatedAt}
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            org_name = VALUES(org_name),
+            bill_no = VALUES(bill_no),
+            settlement_name = VALUES(settlement_name),
+            line_code = VALUES(line_code),
+            line_name = VALUES(line_name),
+            height = VALUES(height),
+            length = VALUES(length),
+            width = VALUES(width),
+            weight = VALUES(weight),
+            inventory_type = VALUES(inventory_type),
+            batch_no = VALUES(batch_no),
+            source_no = VALUES(source_no),
+            inventory_qty = VALUES(inventory_qty),
+            count = VALUES(count),
+            unit = VALUES(unit),
+            cost = VALUES(cost),
+            currency = VALUES(currency),
+            settle_remark = VALUES(settle_remark),
+            remark = VALUES(remark),
+            error_message = VALUES(error_message),
+            stockin_at = VALUES(stockin_at),
+            snapshot_at = VALUES(snapshot_at),
+            settlement_at = VALUES(settlement_at),
+            book_at = VALUES(book_at),
+            updated_at = VALUES(updated_at)
+    </insert>
+
+    <!-- 查询所有恒健仓储费账单明细 -->
+    <select id="selectAll" resultMap="StorageBillDetailHjResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM storage_bill_detail_hj
+        ORDER BY id ASC
+    </select>
+
+    <!-- 分页查询恒健仓储费账单明细 -->
+    <select id="selectByPage" resultMap="StorageBillDetailHjResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM storage_bill_detail_hj
+        ORDER BY id ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 查询恒健仓储费账单明细总数 -->
+    <select id="selectCount" resultType="long">
+        SELECT COUNT(*) FROM storage_bill_detail_hj
+    </select>
+
+    <!-- 查询当天更新的恒健仓储费账单明细总数 -->
+    <select id="selectCountByUpdatedAt" resultType="long">
+        SELECT COUNT(*) FROM storage_bill_detail_hj
+        WHERE updated_at &gt;= #{startDate} AND updated_at &lt; #{endDate}
+    </select>
+
+    <!-- 分页查询当天更新的恒健仓储费账单明细 -->
+    <select id="selectByUpdatedAtPage" resultMap="StorageBillDetailHjResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM storage_bill_detail_hj
+        WHERE updated_at &gt;= #{startDate} AND updated_at &lt; #{endDate}
+        ORDER BY id ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+</mapper> 

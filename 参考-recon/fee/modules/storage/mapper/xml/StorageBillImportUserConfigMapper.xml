@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.storage.mapper.StorageBillImportUserConfigMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.storage.domain.entity.StorageBillImportUserConfig">
+            <id property="id" column="id" />
+            <result property="configType" column="config_type" />
+            <result property="vendorCode" column="vendor_code" />
+            <result property="vendorName" column="vendor_name" />
+            <result property="sheetName" column="sheet_name" />
+            <result property="configPayload" column="config_payload" />
+            <result property="createdTime" column="created_time" />
+            <result property="createdBy" column="created_by" />
+            <result property="updatedTime" column="updated_time" />
+            <result property="updatedBy" column="updated_by" />
+            <result property="isDeleted" column="is_deleted" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,config_type,vendor_code,vendor_name,sheet_name,
+        config_payload,created_time,created_by,updated_time,updated_by,
+        is_deleted
+    </sql>
+</mapper>

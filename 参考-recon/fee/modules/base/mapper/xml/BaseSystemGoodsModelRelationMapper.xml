@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.base.mapper.BaseSystemGoodsModelRelationMapper">
+
+    <select id="queryModelMappingBySkuAndCountry" resultType="org.bsq.tms.fee.modules.base.domain.entity.BaseSystemGoodsModelRelation">
+        SELECT 
+            system_sku,
+            country,
+            old_model
+        FROM base_system_goods_model_relation
+        WHERE CONCAT(system_sku, '|', country) IN
+        <foreach collection="skuCountryPairs" item="pair" open="(" close=")" separator=",">
+            #{pair}
+        </foreach>
+    </select>
+
+</mapper>

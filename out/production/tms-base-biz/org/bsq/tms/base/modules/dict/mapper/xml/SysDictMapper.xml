@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.base.modules.dict.mapper.SysDictMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.base.modules.dict.domain.entity.SysDict">
+            <id property="id" column="id" />
+            <result property="dictName" column="dict_name" />
+            <result property="dictCode" column="dict_code" />
+            <result property="description" column="description" />
+            <result property="delFlag" column="del_flag" />
+            <result property="createBy" column="create_by" />
+            <result property="createTime" column="create_time" />
+            <result property="updateBy" column="update_by" />
+            <result property="updateTime" column="update_time" />
+            <result property="type" column="type" />
+            <result property="tenantId" column="tenant_id" />
+            <result property="lowAppId" column="low_app_id" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,dict_name,dict_code,description,del_flag,create_by,
+        create_time,update_by,update_time,type,tenant_id,
+        low_app_id
+    </sql>
+</mapper>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.base.mapper.BaseWarehouseDailyInventoryMapper">
+
+
+    <!-- 查询仓租计提数据（场景3：非自营仓AUSLAX01） -->
+    <select id="queryRentAccrualData" resultType="java.util.Map">
+        SELECT DISTINCT
+            wdi.id,
+            wdi.warehouse_code,
+            wdi.warehouse_name,
+            wdi.sku,
+            wdi.inventory_qty,
+            wdi.gross_weight,
+            wdi.volume,
+            wdi.length,
+            wdi.width,
+            wdi.height,
+            wdi.overseas_warehouse_sku,
+            wdi.is_defective,
+            wdi.inventory_age,
+            wdi.channel,
+            wdi.sync_date AS billing_date,
+            -- 关联仓库信息
+            bw.warehouse_desc AS warehouse_name_desc,
+            bw.country_code,
+            bw.warehouse_service,
+            -- 关联服务商信息
+            bs.sp_name AS service_provider_name,
+            bs.sp_code AS service_provider_code,
+            -- 关联倍思奇服务商信息
+            bqs.full_name AS pay_company_name,
+            bqs.code AS pay_company_code,
+            -- 关联海外仓SKU映射
+            osm.item AS item_code,
+            osm.model,
+            -- 关联商品信息
+            bsg.product_line,
+            bsg.big_type AS category_lv1,
+            bsg.small_type AS category_lv3,
+            bsg.old_sku AS model_code
+        FROM base_warehouse_daily_inventory wdi
+        LEFT JOIN base_warehouse bw ON wdi.warehouse_code = bw.warehouse_code 
+            AND bw.is_deleted = 0
+        LEFT JOIN base_supplier bs ON bw.warehouse_service = bs.sp_code 
+            AND bs.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier_bind_ec bind ON bs.id = bind.base_supplier_id 
+            AND bind.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier bqs ON bind.bestqi_suppliper_id = bqs.id 
+            AND bqs.is_deleted = 0
+        LEFT JOIN base_oversea_sku_mapping osm ON wdi.sku = osm.item 
+            AND osm.mapping_status = 1
+        LEFT JOIN base_system_goods bsg ON wdi.sku = bsg.item 
+            AND bsg.is_deleted = 0
+        WHERE wdi.sync_date BETWEEN #{startDate} AND #{endDate}
+          AND wdi.is_deleted = 0
+          AND wdi.warehouse_code = 'AUSLAX01'
+        ORDER BY wdi.sync_date ASC, wdi.warehouse_code ASC, wdi.sku ASC
+    </select>
+
+    <!-- 查询WMS库存主表数据（不关联其他表） -->
+    <select id="queryMainData" resultType="org.bsq.tms.fee.modules.base.domain.entity.BaseWarehouseDailyInventory">
+        SELECT
+            id, warehouse_code, warehouse_name, sku, inventory_qty, gross_weight, volume,
+            length, width, height, overseas_warehouse_sku, is_defective, inventory_age,
+            channel, sync_date, created_time, updated_time, created_by, updated_by,
+            source_created_time, source_updated_time, is_deleted
+        FROM base_warehouse_daily_inventory
+        WHERE sync_date BETWEEN #{startDate} AND #{endDate}
+          AND is_deleted = 0
+          AND warehouse_code = 'AUSLAX01'
+          AND (#{warehouseCode} IS NULL OR warehouse_code = #{warehouseCode})
+        ORDER BY sync_date ASC, warehouse_code ASC, sku ASC
+    </select>
+
+</mapper>

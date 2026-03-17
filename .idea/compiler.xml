@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="tms-tracking-biz" />
+        <module name="tms-fee-api" />
+        <module name="tms-fee-start" />
+        <module name="tms-tracking-start" />
+        <module name="tms-tracking-api" />
+        <module name="tms-common" />
+        <module name="tms-base-api" />
+        <module name="base-core" />
+        <module name="tms-fee-biz" />
+        <module name="tms-base-biz" />
+        <module name="tms-base-start" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="base-core" options="-parameters" />
+      <module name="tms-base" options="-parameters" />
+      <module name="tms-base-api" options="-parameters" />
+      <module name="tms-base-biz" options="-parameters" />
+      <module name="tms-base-start" options="-parameters" />
+      <module name="tms-common" options="-parameters" />
+      <module name="tms-fee" options="-parameters" />
+      <module name="tms-fee-api" options="-parameters" />
+      <module name="tms-fee-biz" options="-parameters" />
+      <module name="tms-fee-start" options="-parameters" />
+      <module name="tms-tracking" options="-parameters" />
+      <module name="tms-tracking-api" options="-parameters" />
+      <module name="tms-tracking-biz" options="-parameters" />
+      <module name="tms-tracking-start" options="-parameters" />
+    </option>
+  </component>
+</project>

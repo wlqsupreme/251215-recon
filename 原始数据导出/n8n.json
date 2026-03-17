@@ -1,0 +1,447 @@
+{
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "cronExpression",
+                "expression": "=0 30 20 * * *"
+              }
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          576,
+          592
+        ],
+        "id": "7eaf2730-d6cc-4fd7-b569-9771e36a3a46",
+        "name": "定时触发"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitInBatches",
+        "typeVersion": 3,
+        "position": [
+          1088,
+          592
+        ],
+        "id": "1a6b4aa7-acbc-4512-9163-a1aa4d62983c",
+        "name": "Loop Over Items"
+      },
+      {
+        "parameters": {
+          "resource": "message",
+          "operation": "message:send",
+          "receive_id_type": "={{ $json.receive_id_type }}",
+          "receive_id": "={{ $json.receive_id }}",
+          "msg_type": "interactive",
+          "content": "={{ $json.content }}"
+        },
+        "type": "n8n-nodes-feishu-lite.feishuNode",
+        "typeVersion": 1,
+        "position": [
+          1456,
+          608
+        ],
+        "id": "9181af9a-40ab-44af-be10-294d4980a366",
+        "name": "发送卡片消息",
+        "credentials": {
+          "feishuCredentialsApi": {
+            "id": "KYYqHmZc6qgUmhyy",
+            "name": "Parker_飞书多维表格凭证"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "table": {
+            "__rl": true,
+            "value": "alert_message",
+            "mode": "list",
+            "cachedResultName": "alert_message"
+          },
+          "dataMode": "defineBelow",
+          "columnToMatchOn": "id",
+          "valueToMatchOn": "={{ String($('Loop Over Items').item.json.record_id || '').trim() }}",
+          "valuesToSend": {
+            "values": [
+              {
+                "column": "send_status",
+                "value": "1"
+              },
+              {
+                "column": "send_time",
+                "value": "={{ new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().replace('T',' ').slice(0,19) }}"
+              },
+              {
+                "column": "updated_time",
+                "value": "={{ new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().replace('T',' ').slice(0,19) }}"
+              },
+              {
+                "column": "updated_by"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.mySql",
+        "typeVersion": 2.5,
+        "position": [
+          1632,
+          608
+        ],
+        "id": "bd4b4f7a-943e-4788-bf62-53be092c4307",
+        "name": "更新alert_message发送状态",
+        "credentials": {
+          "mySql": {
+            "id": "TyjFGd8sfeGXHbye",
+            "name": "tms20260104"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "// 当前这条待发送的告警记录（已经包含 sys/card 配置信息）\nconst row = $input.first().json;\n\n// ===== 1) 发送目标：改成群聊（chat_id） =====\n// bus_larkcard_config.group_id 建议存 chat_id\nconst DEFAULT_CHAT_ID = 'oc_xxxxxxxx'; // TODO: 兜底群（可不填，但建议留一个）\nconst receiveIdType = row.received_type || 'chat_id';\nconst receiveId = row.group_id || DEFAULT_CHAT_ID;\n\n// ===== 2) 解析数据库里的 json_data（TEXT -> JS 对象/数组） =====\nlet jsonData = [];\nif (row.json_data) {\n  try {\n    const parsed = JSON.parse(row.json_data);\n\n    if (Array.isArray(parsed)) {\n      jsonData = parsed;\n    } else if (Array.isArray(parsed.detailList)) {\n      jsonData = parsed.detailList.map(d => ({\n        name: d.name,\n        effectiveTime: d.effectiveTime,\n        expiryTime: d.expiryTime || ''\n      }));\n    } else {\n      jsonData = [];\n    }\n  } catch (e) {\n    jsonData = [];\n  }\n}\n\n// ===== 3) serialVersionUID 处理（可选）=====\n// 说明：即使不处理，通常也不会导致“参数填充失败”\n// 但为了卡片渲染更干净，你可以把它删掉\njsonData = jsonData.map(({ serialVersionUID, ...rest }) => rest);\n\n// ===== 4) 组装飞书模板卡片内容 =====\nconst content = {\n  type: \"template\",\n  data: {\n    template_id: row.template_id,\n    template_version_name: row.template_version_name,\n    template_variable: {\n      alert_title: row.alert_title,\n      alert_content: row.alert_content,\n      json_data: jsonData, // 数组，给卡片做循环/明细展示\n    },\n  },\n};\n\n// ===== 5) 输出给下一个 Feishu 节点 =====\nreturn [\n  {\n    json: {\n      receive_id_type: receiveIdType,\n      receive_id: receiveId,\n      msg_type: \"interactive\",\n      content: JSON.stringify(content),\n    },\n  },\n];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1280,
+          608
+        ],
+        "id": "8f5e827d-b4eb-44a1-9bda-583b4fb7e426",
+        "name": "组装卡片信息"
+      },
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "SELECT\n    -- ===== 1) 把上一节点（TMS）的字段原样带出来 =====\n    {{$json[\"record_id\"]}}        AS record_id,\n    '{{$json[\"alert_type\"]}}'     AS alert_type,\n    '{{$json[\"alert_title\"]}}'    AS alert_title,\n    '{{$json[\"alert_content\"]}}'  AS alert_content,\n    '{{$json[\"created_time\"]}}'   AS created_time,\n    '{{$json[\"json_data\"]}}'      AS json_data,\n\n    -- ===== 2) 系统配置（tas-dev） =====\n    sys.sys_name,\n    sys.it_owner,\n    sys.it_owner_userid,\n    sys.it_member,\n    sys.it_member_userid,\n\n    -- ===== 3) 卡片配置（tas-dev）===== \n    card.lark_card_id,\n    card.lark_card_code,\n    card.template_id,\n    card.template_version_name,\n\n    -- ⭐⭐ 你需要的接收方信息（发群/发人都靠这两个）⭐⭐\n    card.received_type,\n    card.group_id,\n\n    -- （可选）机器人应用凭证：如果你未来想按不同卡片走不同机器人\n    card.app_id,\n    card.app_secret\n\nFROM\n    (SELECT 1) AS t\n\nLEFT JOIN bus_system_info_config AS sys\n    ON sys.sys_code = '{{$json[\"alert_type\"]}}'\n\nLEFT JOIN bus_larkcard_config AS card\n    -- ⭐核心：用业务标识匹配卡片配置（而不是 lark_card_id）\n    ON card.lark_card_code = '{{$json[\"alert_type\"]}}'\n;\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.mySql",
+        "typeVersion": 2.5,
+        "position": [
+          832,
+          592
+        ],
+        "id": "cd480ac0-c25f-4cc9-8277-fe12a094b751",
+        "name": "补充系统与卡片配置（tas-dev）",
+        "credentials": {
+          "mySql": {
+            "id": "97dUlmX6gcWNTT2S",
+            "name": "天眼[开发环境库]"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "table": {
+            "__rl": true,
+            "value": "bus_log_alarm",
+            "mode": "list",
+            "cachedResultName": "bus_log_alarm"
+          },
+          "dataMode": "defineBelow",
+          "valuesToSend": {
+            "values": [
+              {
+                "column": "error_tag",
+                "value": "={{ ($('Loop Over Items').item.json.lark_card_code || $('Loop Over Items').item.json.alert_type || '').trim() }}"
+              },
+              {
+                "column": "error_cause",
+                "value": "={{ $('Loop Over Items').item.json.alert_title }}"
+              },
+              {
+                "column": "error_content",
+                "value": "={{ $('Loop Over Items').item.json.alert_content }}"
+              },
+              {
+                "column": "alert_time",
+                "value": "={{ $('Loop Over Items').item.json.created_time }}"
+              },
+              {
+                "column": "it_owner",
+                "value": "={{ $('Loop Over Items').item.json.it_owner }}"
+              },
+              {
+                "column": "it_owner_userid",
+                "value": "={{ $('Loop Over Items').item.json.it_owner_userid }}"
+              },
+              {
+                "column": "it_member",
+                "value": "={{ $('Loop Over Items').item.json.it_member }}"
+              },
+              {
+                "column": "it_member_userid",
+                "value": "={{ $('Loop Over Items').item.json.it_member_userid }}"
+              },
+              {
+                "column": "status",
+                "value": "=已发送"
+              },
+              {
+                "column": "fs_message_id",
+                "value": "={{ $('发送卡片消息').item.json.data.message_id }}"
+              },
+              {
+                "column": "lark_card_id",
+                "value": "={{ $('Loop Over Items').item.json.lark_card_id }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.mySql",
+        "typeVersion": 2.4,
+        "position": [
+          1824,
+          608
+        ],
+        "id": "165bb5a5-5a1e-457d-b4ec-fc768028bf80",
+        "name": "发送记录存至bus_log_alarm1",
+        "credentials": {
+          "mySql": {
+            "id": "97dUlmX6gcWNTT2S",
+            "name": "天眼[开发环境库]"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "0bc92951-1610-4730-89a8-863e5df3962e",
+                "leftValue": "={{ $json.template_id }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              },
+              {
+                "id": "effcd2ac-caae-4eb3-bed3-edc40187f367",
+                "leftValue": "={{ $json.template_version_name }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              },
+              {
+                "id": "c391a26a-4083-4d72-8155-43421ab1c660",
+                "leftValue": "={{ $json.group_id }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          960,
+          432
+        ],
+        "id": "0016c8ca-4505-4f7f-879a-b515e169c93d",
+        "name": "If"
+      },
+      {
+        "parameters": {
+          "operation": "executeQuery",
+          "query": "SELECT \n    msg.id AS record_id,\n    msg.alert_type,\n    msg.alert_title,\n    msg.alert_content,\n    DATE_FORMAT(msg.created_time, '%Y-%m-%d %H:%i:%s') AS created_time,\n    msg.json_data\nFROM alert_message AS msg\nWHERE msg.send_status = 0\n  AND msg.is_deleted = 0\nORDER BY msg.created_time ASC\nLIMIT 15;\n",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.mySql",
+        "typeVersion": 2.4,
+        "position": [
+          704,
+          432
+        ],
+        "id": "c4bba088-2c99-4194-972d-a9fa6d6b82bf",
+        "name": "查询待发送告警（TMS260104）",
+        "credentials": {
+          "mySql": {
+            "id": "TyjFGd8sfeGXHbye",
+            "name": "tms20260104"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "table": {
+            "__rl": true,
+            "value": "alert_message",
+            "mode": "list",
+            "cachedResultName": "alert_message"
+          },
+          "dataMode": "defineBelow",
+          "columnToMatchOn": "id",
+          "valueToMatchOn": "={{ $json.record_id }}",
+          "valuesToSend": {
+            "values": [
+              {
+                "column": "updated_by",
+                "value": "n8n_skip_no_config"
+              },
+              {
+                "column": "updated_time",
+                "value": "={{ new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().replace('T',' ').slice(0,19) }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.mySql",
+        "typeVersion": 2.5,
+        "position": [
+          1216,
+          448
+        ],
+        "id": "67c137f5-0544-44be-a353-2e1f8379d291",
+        "name": "更新alert_message为跳过",
+        "credentials": {
+          "mySql": {
+            "id": "TyjFGd8sfeGXHbye",
+            "name": "tms20260104"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "定时触发": {
+        "main": [
+          [
+            {
+              "node": "查询待发送告警（TMS260104）",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Loop Over Items": {
+        "main": [
+          [],
+          [
+            {
+              "node": "组装卡片信息",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "发送卡片消息": {
+        "main": [
+          [
+            {
+              "node": "更新alert_message发送状态",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "更新alert_message发送状态": {
+        "main": [
+          [
+            {
+              "node": "发送记录存至bus_log_alarm1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "组装卡片信息": {
+        "main": [
+          [
+            {
+              "node": "发送卡片消息",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "补充系统与卡片配置（tas-dev）": {
+        "main": [
+          [
+            {
+              "node": "If",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "发送记录存至bus_log_alarm1": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Items",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Items",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "更新alert_message为跳过",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "查询待发送告警（TMS260104）": {
+        "main": [
+          [
+            {
+              "node": "补充系统与卡片配置（tas-dev）",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "pinData": {},
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "instanceId": "1ccb95bd406a15c892fbc4842ecba309a913bee37682092929f737801f0b7a46"
+    }
+  }

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.pricecard.mapper.PriceCardMapper">
+    <select id="queryModelList" resultType="org.bsq.tms.fee.modules.pricecard.domain.dto.ModelInfoDTO">
+        select
+               old_model as model,
+               inner_box_gross_weight as weight,
+               inner_box_long as length,
+               inner_box_wide as width,
+               inner_box_height as height,
+               inner_box_gross_weight_lbs as weightLbs,
+               inner_box_long_inch as lengthInch,
+               inner_box_wide_inch as widthInch,
+               inner_box_height_inch as heightInch
+        from base_system_goods_model_relation a
+        left join base_system_goods b on a.system_sku=b.sku
+        <where>
+            <if test="model!= null and model!= ''">
+                and old_model = #{model}
+            </if>
+        </where>
+    </select>
+    
+    <!-- 查询价卡绑定的仓库配置信息 -->
+    <select id="queryWarehouseConfigsByPriceCardId" resultType="org.bsq.tms.fee.modules.pricecard.domain.dto.WarehouseConfigDTO">
+        SELECT 
+            bw.warehouse_code AS warehouseCode,
+            bw.id AS warehouseId,
+            pc.country_code AS countryCode,
+            pc.currency AS currency
+        FROM base_warehouse bw
+        LEFT JOIN price_card_binding wpcb ON bw.id = wpcb.reference_id
+        LEFT JOIN price_card pc ON wpcb.price_card_id = pc.id
+        WHERE wpcb.price_card_id = #{priceCardId}
+          AND wpcb.card_type = 'warehouse'
+          AND wpcb.is_deleted = 0
+          AND bw.warehouse_status = 1
+    </select>
+
+    <select id="queryTocPriceCardByWarehouseCode"
+            resultType="org.bsq.tms.fee.modules.pricecard.domain.entity.PriceCard">
+        select a.*
+        from price_card a
+                 left join price_card_binding b on a.id = b.price_card_id and b.is_deleted = 0 and b.card_type = 'warehouse'
+                 left join base_warehouse c on b.reference_id = c.id
+        where a.is_deleted = 0
+          and c.warehouse_code = #{warehouseCode} limit 1
+    </select>
+</mapper>

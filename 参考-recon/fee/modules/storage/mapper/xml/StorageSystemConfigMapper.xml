@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.storage.mapper.StorageSystemConfigMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.storage.domain.entity.StorageSystemConfig">
+            <id property="id" column="id" />
+            <result property="configKey" column="config_key" />
+            <result property="configValue" column="config_value" 
+                    typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+            <result property="configType" column="config_type" />
+            <result property="description" column="description" />
+            <result property="isEnabled" column="is_enabled" />
+            <result property="createdTime" column="created_time" />
+            <result property="updatedTime" column="updated_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,config_key,config_value,config_type,description,is_enabled,
+        created_time,updated_time
+    </sql>
+</mapper>

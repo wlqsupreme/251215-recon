@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.storage.mapper.StorageBillImportRecordMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.storage.domain.entity.StorageBillImportRecord">
+            <id property="id" column="id" />
+            <result property="taskId" column="task_id" />
+            <result property="importType" column="import_type" />
+            <result property="vendorCode" column="vendor_code" />
+            <result property="vendorName" column="vendor_name" />
+            <result property="invoiceNo" column="invoice_no" />
+            <result property="countryCode" column="country_code" />
+            <result property="startDate" column="start_date" />
+            <result property="endDate" column="end_date" />
+            <result property="importYearMonth" column="import_year_month" />
+            <result property="status" column="status" />
+            <result property="processStatus" column="process_status" />
+            <result property="exceptionSummary" column="exception_summary" />
+            <result property="fileName" column="file_name" />
+            <result property="extJson" column="ext_json" />
+            <result property="createdTime" column="created_time" />
+            <result property="createdBy" column="created_by" />
+            <result property="updatedTime" column="updated_time" />
+            <result property="updatedBy" column="updated_by" />
+            <result property="isDeleted" column="is_deleted" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,task_id,import_type,vendor_code,vendor_name,invoice_no,country_code,
+        start_date,end_date,import_year_month,status,process_status,exception_summary,file_name,
+        ext_json,created_time,created_by,updated_time,updated_by,is_deleted
+    </sql>
+</mapper>

@@ -1,0 +1,779 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.reconciliation.mapper.ReconBillViewMapper">
+
+    <!-- ========== 基础映射（与 ReconBillView Entity 对齐） ========== -->
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.reconciliation.domain.entity.ReconBillView">
+        <id property="id" column="id"/>
+        <result property="storageBillWideId" column="storage_bill_wide_id"/>
+        <result property="snapshotId" column="snapshot_id"/>
+        <result property="feeAccrualDetailId" column="fee_accrual_detail_id"/>
+        <result property="feeAccrualDetailIds" column="fee_accrual_detail_ids"/>
+        <result property="providerShortName" column="provider_short_name"/>
+        <result property="billingDate" column="billing_date"/>
+        <result property="accrualDate" column="accrual_date"/>
+        <result property="businessCode" column="business_code"/>
+        <result property="accrualTime" column="accrual_time"/>
+        <result property="ecmWarehouseCode" column="ecm_warehouse_code"/>
+        <result property="bsqWarehouseCode" column="bsq_warehouse_code"/>
+        <result property="postalCode" column="postal_code"/>
+        <result property="invoiceNo" column="invoice_no"/>
+        <result property="ecmVendorCode" column="ecm_vendor_code"/>
+        <result property="bsqVendorCode" column="bsq_vendor_code"/>
+        <result property="sheetName" column="sheet_name"/>
+        <result property="feeType" column="fee_type"/>
+        <result property="feeItem" column="fee_item"/>
+        <result property="feeName" column="fee_name"/>
+        <result property="reconBillNo" column="recon_bill_no"/>
+        <result property="reconBillNoType" column="recon_bill_no_type"/>
+        <result property="reconBillNoAccrualField" column="recon_bill_no_accrual_field"/>
+        <result property="item" column="item"/>
+        <result property="feeDimension" column="fee_dimension"/>
+        <result property="carrier" column="carrier"/>
+        <result property="platformOrderNo" column="platform_order_no"/>
+        <result property="overseasSku" column="overseas_sku"/>
+        <result property="overseasSkuBill" column="overseas_sku_bill"/>
+        <result property="overseasSkuAccrual" column="overseas_sku_accrual"/>
+        <result property="outboundOrderNo" column="outbound_order_no"/>
+        <result property="referenceOrderNo" column="reference_order_no"/>
+        <result property="overseasOrderNo" column="overseas_order_no"/>
+        <result property="isaNo" column="isa_no"/>
+        <result property="arnNo" column="arn_no"/>
+        <result property="trackingNo" column="tracking_no"/>
+        <result property="status" column="status"/>
+        <result property="archiveStatus" column="archive_status"/>
+        <result property="processToken" column="process_token"/>
+        <result property="qtyBill" column="qty_bill"/>
+        <result property="qtyAccrual" column="qty_accrual"/>
+        <result property="qtyDiff" column="qty_diff"/>
+        <result property="boxBill" column="box_bill"/>
+        <result property="boxAccrual" column="box_accrual"/>
+        <result property="boxDiff" column="box_diff"/>
+        <result property="palletCountBill" column="pallet_count_bill"/>
+        <result property="palletCountAccrual" column="pallet_count_accrual"/>
+        <result property="labelCount" column="label_count"/>
+        <result property="skuBill" column="sku_bill"/>
+        <result property="skuAccrual" column="sku_accrual"/>
+        <result property="skuDiff" column="sku_diff"/>
+        <result property="lengthBill" column="length_bill"/>
+        <result property="lengthAccrual" column="length_accrual"/>
+        <result property="lengthDiff" column="length_diff"/>
+        <result property="lengthUnitType" column="length_unit_type"/>
+        <result property="widthBill" column="width_bill"/>
+        <result property="widthAccrual" column="width_accrual"/>
+        <result property="widthDiff" column="width_diff"/>
+        <result property="widthUnitType" column="width_unit_type"/>
+        <result property="heightBill" column="height_bill"/>
+        <result property="heightAccrual" column="height_accrual"/>
+        <result property="heightDiff" column="height_diff"/>
+        <result property="heightUnitType" column="height_unit_type"/>
+        <result property="volumeBill" column="volume_bill"/>
+        <result property="volumeAccrual" column="volume_accrual"/>
+        <result property="volumeDiff" column="volume_diff"/>
+        <result property="volumeUnitType" column="volume_unit_type"/>
+        <result property="weightBill" column="weight_bill"/>
+        <result property="weightAccrual" column="weight_accrual"/>
+        <result property="weightDiff" column="weight_diff"/>
+        <result property="weightUnitType" column="weight_unit_type"/>
+        <result property="unitPriceBill" column="unit_price_bill"/>
+        <result property="unitPriceAccrual" column="unit_price_accrual"/>
+        <result property="unitPriceDiff" column="unit_price_diff"/>
+        <result property="amountBill" column="amount_bill"/>
+        <result property="amountAccrual" column="amount_accrual"/>
+        <result property="amountDiff" column="amount_diff"/>
+        <result property="billCurrency" column="bill_currency"/>
+        <result property="accrualCurrency" column="accrual_currency"/>
+        <result property="currency" column="currency"/>
+        <result property="feeSubCategory" column="fee_sub_category"/>
+        <result property="zoneBill" column="zone_bill"/>
+        <result property="zoneAccrual" column="zone_accrual"/>
+        <result property="orderTime" column="order_time"/>
+        <result property="estimatedPickupTime" column="estimated_pickup_time"/>
+        <result property="shippingTime" column="shipping_time"/>
+        <result property="overseasOutboundTime" column="overseas_outbound_time"/>
+        <result property="receiptTime" column="receipt_time"/>
+        <result property="storageDays" column="storage_days"/>
+        <result property="storageAgeDays" column="storage_age_days"/>
+        <result property="threeSideSumCm" column="three_side_sum_cm"/>
+        <result property="specification" column="specification"/>
+        <result property="salesChannel" column="sales_channel"/>
+        <result property="customerReturnOrderId" column="customer_return_order_id"/>
+        <result property="dimensions" column="dimensions"/>
+        <result property="chargeableWeight" column="chargeable_weight"/>
+        <result property="recipientCountry" column="recipient_country"/>
+        <result property="channel" column="channel"/>
+        <result property="fuelBill" column="fuel_bill"/>
+        <result property="fuelAccrual" column="fuel_accrual"/>
+        <result property="payCompany" column="pay_company"/>
+        <result property="bizTypeLevel1" column="biz_type_level1"/>
+        <result property="bizTypeLevel2" column="biz_type_level2"/>
+        <result property="bizTypeLevel3" column="biz_type_level3"/>
+        <result property="transportMode" column="transport_mode"/>
+        <result property="transportChannel" column="transport_channel"/>
+        <result property="containerType" column="container_type"/>
+        <result property="containerTypeBill" column="container_type_bill"/>
+        <result property="containerTypeAccrual" column="container_type_accrual"/>
+        <result property="productLine" column="product_line"/>
+        <result property="categoryLevel1" column="category_level1"/>
+        <result property="categoryLevel3" column="category_level3"/>
+        <result property="model" column="model"/>
+        <result property="orderQuantity" column="order_quantity"/>
+        <result property="shopCode" column="shop_code"/>
+        <result property="shopName" column="shop_name"/>
+        <result property="shopEntity" column="shop_entity"/>
+        <result property="keyBusinessCode" column="key_business_code"/>
+        <result property="inventoryAgeBucket" column="inventory_age_bucket"/>
+        <result property="feeCategory" column="fee_category"/>
+        <result property="bsqFeeLevel1Code" column="bsq_fee_level1_code"/>
+        <result property="bsqFeeLevel2Code" column="bsq_fee_level2_code"/>
+        <result property="bsqFeeLevel3Code" column="bsq_fee_level3_code"/>
+        <result property="diffFlag" column="diff_flag"/>
+        <result property="note" column="note"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="updatedTime" column="updated_time"/>
+        <result property="updatedBy" column="updated_by"/>
+        <result property="isDeleted" column="is_deleted"/>
+        <result property="userTagged" column="user_tagged"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,storage_bill_wide_id,snapshot_id,fee_accrual_detail_id,fee_accrual_detail_ids,provider_short_name,billing_date,
+        accrual_date,business_code,accrual_time,ecm_warehouse_code,bsq_warehouse_code,
+        postal_code,invoice_no,ecm_vendor_code,bsq_vendor_code,sheet_name,
+        fee_type,fee_item,fee_name,recon_bill_no,recon_bill_no_type,recon_bill_no_accrual_field,
+        item,fee_dimension,carrier,platform_order_no,overseas_sku,overseas_sku_bill,overseas_sku_accrual,
+        outbound_order_no,reference_order_no,overseas_order_no,isa_no,arn_no,
+        tracking_no,status,archive_status,process_token,qty_bill,
+        qty_accrual,qty_diff,box_bill,box_accrual,box_diff,pallet_count_bill,pallet_count_accrual,label_count,
+        sku_bill,sku_accrual,sku_diff,length_bill,length_accrual,
+        length_diff,length_unit_type,width_bill,width_accrual,width_diff,
+        width_unit_type,height_bill,height_accrual,height_diff,height_unit_type,
+        volume_bill,volume_accrual,volume_diff,volume_unit_type,weight_bill,
+        weight_accrual,weight_diff,weight_unit_type,unit_price_bill,unit_price_accrual,
+        unit_price_diff,amount_bill,amount_accrual,amount_diff,bill_currency,
+        accrual_currency,fee_sub_category,zone_bill,zone_accrual,order_time,
+        estimated_pickup_time,shipping_time,overseas_outbound_time,receipt_time,storage_days,
+        sales_channel,customer_return_order_id,dimensions,three_side_sum_cm,specification,chargeable_weight,recipient_country,
+        channel,fuel_bill,fuel_accrual,pay_company,biz_type_level1,
+        biz_type_level2,biz_type_level3,transport_mode,transport_channel,container_type,container_type_bill,container_type_accrual,product_line,category_level1,
+        category_level3,model,order_quantity,shop_code,shop_name,
+        shop_entity,key_business_code,storage_age_days,inventory_age_bucket,fee_category,bsq_fee_level1_code,bsq_fee_level2_code,bsq_fee_level3_code,
+        diff_flag,note,created_time,created_by,updated_time,
+        updated_by,is_deleted,user_tagged
+    </sql>
+
+    <sql id="V_Base_Column_List">
+        v.id,v.storage_bill_wide_id,v.snapshot_id,v.fee_accrual_detail_id,v.fee_accrual_detail_ids,v.provider_short_name,v.billing_date,
+        v.accrual_date,v.business_code,v.accrual_time,v.ecm_warehouse_code,v.bsq_warehouse_code,
+        v.postal_code,v.invoice_no,v.ecm_vendor_code,v.bsq_vendor_code,v.sheet_name,v.fee_item,v.fee_name,v.recon_bill_no,v.recon_bill_no_type,
+        v.item,v.carrier,v.platform_order_no,v.overseas_sku,
+        v.overseas_sku_bill,v.overseas_sku_accrual,v.outbound_order_no,v.reference_order_no,v.overseas_order_no,v.isa_no,v.arn_no,
+        v.tracking_no,v.status,v.archive_status,v.process_token,v.qty_bill,
+        v.qty_accrual,v.qty_diff,v.box_bill,v.box_accrual,v.box_diff,
+        v.pallet_count_bill,v.pallet_count_accrual,v.label_count,v.sku_bill,v.sku_accrual,v.sku_diff,v.length_bill,v.length_accrual,
+        v.length_diff,v.length_unit_type,v.width_bill,v.width_accrual,v.width_diff,
+        v.width_unit_type,v.height_bill,v.height_accrual,v.height_diff,v.height_unit_type,
+        v.volume_bill,v.volume_accrual,v.volume_diff,v.volume_unit_type,v.weight_bill,
+        v.weight_accrual,v.weight_diff,v.weight_unit_type,v.unit_price_bill,v.unit_price_accrual,
+        v.unit_price_diff,v.amount_bill,v.amount_accrual,v.amount_diff,v.bill_currency,
+        v.accrual_currency,v.currency,v.zone_bill,v.zone_accrual,v.order_time,
+        v.estimated_pickup_time,v.shipping_time,v.overseas_outbound_time,v.receipt_time,v.storage_days,
+        v.storage_age_days,v.three_side_sum_cm,v.specification,v.sales_channel,v.customer_return_order_id,v.dimensions,v.chargeable_weight,v.recipient_country,
+        v.channel,v.fuel_bill,v.fuel_accrual,v.pay_company,v.transport_mode,v.transport_channel,v.container_type,v.container_type_bill,v.container_type_accrual,v.product_line,v.category_level1,
+        v.category_level3,v.model,v.order_quantity,v.shop_code,v.shop_name,
+        v.shop_entity,v.key_business_code,v.inventory_age_bucket,
+        v.bsq_fee_level1_code as feeCategory,
+        fb1.category_name as feeCategoryName,
+        v.bsq_fee_level2_code as feeSubCategory,
+        fb2.category_name as feeSubCategoryName,
+        v.bsq_fee_level3_code as feeDimension,
+        fb3.category_name as feeDimensionName,
+        v.biz_type_level1 as bizTypeLevel1,
+        v.biz_type_level2 as bizTypeLevel2,
+        v.biz_type_level3 as bizTypeLevel3,
+        bb1.category_name as bizTypeLevel1Name,
+        bb2.category_name as bizTypeLevel2Name,
+        bb3.category_name as bizTypeLevel3Name,
+        v.fee_type as feeType,
+        v.fee_type as fee_type_name,
+        v.diff_flag,v.note,v.created_time,v.created_by,v.updated_time,
+        v.updated_by,v.is_deleted,v.user_tagged
+    </sql>
+
+    <sql id="Base_Join_List">
+        from recon_bill_view v
+        left join base_warehouse w on w.warehouse_code = v.bsq_warehouse_code
+        left join fee_accrual_fee_mapping_category fb1 on fb1.category_code = v.bsq_fee_level1_code and fb1.category_type = 'FEE' and fb1.category_level = 1 and fb1.is_deleted = 0 and fb1.status = 1
+        left join fee_accrual_fee_mapping_category fb2 on fb2.category_code = v.bsq_fee_level2_code and fb2.category_type = 'FEE' and fb2.category_level = 2 and fb2.is_deleted = 0 and fb2.status = 1
+        left join fee_accrual_fee_mapping_category fb3 on fb3.category_code = v.bsq_fee_level3_code and fb3.category_type = 'FEE' and fb3.category_level = 3 and fb3.is_deleted = 0 and fb3.status = 1
+        left join fee_accrual_fee_mapping_category bb1 on bb1.category_code = v.biz_type_level1 and bb1.category_type = 'BIZ' and bb1.category_level = 1 and bb1.is_deleted = 0 and bb1.status = 1
+        left join fee_accrual_fee_mapping_category bb2 on bb2.category_code = v.biz_type_level2 and bb2.category_type = 'BIZ' and bb2.category_level = 2 and bb2.is_deleted = 0 and bb2.status = 1
+        left join fee_accrual_fee_mapping_category bb3 on bb3.category_code = v.biz_type_level3 and bb3.category_type = 'BIZ' and bb3.category_level = 3 and bb3.is_deleted = 0 and bb3.status = 1
+--         left join fee_accrual_fee_mapping_category ft on ft.category_code = v.fee_type and ft.category_type = 'FEE' and ft.is_deleted = 0 and ft.status = 1
+    </sql>
+
+    <sql id="DiffTypesJoinBill">
+        left join (
+            select rdd.recon_view_id,
+                   group_concat(distinct rdd.diff_type order by rdd.id separator ',') as diff_types
+            from recon_diff_detail rdd
+            where rdd.perspective = 'BILL'
+              and rdd.is_deleted = 0
+            group by rdd.recon_view_id
+        ) d on d.recon_view_id = v.id
+    </sql>
+
+    <!-- ========== 页面查询 where（与 /recon/page 对齐） ========== -->
+    <sql id="WhereClauseBill">
+        <where>
+            <if test="bsqVendorCodes != null and bsqVendorCodes.size > 0">
+                and v.bsq_vendor_code in
+                <foreach collection="bsqVendorCodes" item="it" open="(" close=")" separator=",">
+                    #{it}
+                </foreach>
+            </if>
+            <if test="ecmVendorCodes != null and ecmVendorCodes.size > 0">
+                and v.ecm_vendor_code in
+                <foreach collection="ecmVendorCodes" item="it" open="(" close=")" separator=",">
+                    #{it}
+                </foreach>
+            </if>
+
+            <if test="(req.vendorCodeKeyword == null or req.vendorCodeKeyword == '') and req.providerShortName != null and req.providerShortName != ''">
+                and v.provider_short_name like concat('%', #{req.providerShortName}, '%')
+            </if>
+
+            <if test="req.startTime != null and req.endTime != null">
+                <choose>
+                    <when test="dateColumnSql != null and dateColumnSql != ''">
+                        and ${dateColumnSql} &gt;= #{req.startTime}
+                        and ${dateColumnSql} &lt;= #{req.endTime}
+                    </when>
+                    <otherwise>
+                        <!-- 默认使用 billing_date -->
+                        and v.billing_date &gt;= #{req.startTime}
+                        and v.billing_date &lt;= #{req.endTime}
+                    </otherwise>
+                </choose>
+            </if>
+
+            <if test="warehouseCodes != null and warehouseCodes.size > 0">
+                and (v.bsq_warehouse_code in
+                <foreach collection="warehouseCodes" item="it" open="(" close=")" separator=",">
+                    #{it}
+                </foreach>
+                or v.ecm_warehouse_code in
+                <foreach collection="warehouseCodes" item="it" open="(" close=")" separator=",">
+                    #{it}
+                </foreach>
+                )
+            </if>
+
+            <if test="platformOrderNoList != null and platformOrderNoList.size > 0">
+                and (
+                <foreach collection="platformOrderNoList" item="it" separator=" or ">
+                    v.platform_order_no like concat('%', #{it}, '%')
+                </foreach>
+                )
+            </if>
+            <if test="keyBusinessCodeList != null and keyBusinessCodeList.size > 0">
+                and (
+                <foreach collection="keyBusinessCodeList" item="it" separator=" or ">
+                    v.key_business_code like concat('%', #{it}, '%')
+                </foreach>
+                )
+            </if>
+            <if test="trackingNoList != null and trackingNoList.size > 0">
+                and (
+                <foreach collection="trackingNoList" item="it" separator=" or ">
+                    v.tracking_no like concat('%', #{it}, '%')
+                </foreach>
+                )
+            </if>
+            <if test="referenceOrderNoList != null and referenceOrderNoList.size > 0">
+                and (
+                <foreach collection="referenceOrderNoList" item="it" separator=" or ">
+                    v.reference_order_no like concat('%', #{it}, '%')
+                </foreach>
+                )
+            </if>
+            <if test="overseasOrderNoList != null and overseasOrderNoList.size > 0">
+                and (
+                <foreach collection="overseasOrderNoList" item="it" separator=" or ">
+                    v.overseas_order_no like concat('%', #{it}, '%')
+                </foreach>
+                )
+            </if>
+            <if test="isaNoList != null and isaNoList.size > 0">
+                and (
+                <foreach collection="isaNoList" item="it" separator=" or ">
+                    v.isa_no like concat('%', #{it}, '%')
+                </foreach>
+                )
+            </if>
+            <if test="arnNoList != null and arnNoList.size > 0">
+                and (
+                <foreach collection="arnNoList" item="it" separator=" or ">
+                    v.arn_no like concat('%', #{it}, '%')
+                </foreach>
+                )
+            </if>
+            <if test="invoiceNoList != null and invoiceNoList.size > 0">
+                AND v.invoice_no IN
+                <foreach collection="invoiceNoList" item="it" open="(" separator="," close=")">
+                    #{it}
+                </foreach>
+            </if>
+
+            <if test="effectiveBizCodes != null and effectiveBizCodes.size > 0">
+                and (
+                    v.biz_type_level1 in
+                    <foreach collection="effectiveBizCodes" item="code" open="(" separator="," close=")">
+                        #{code}
+                    </foreach>
+                    or v.biz_type_level2 in
+                    <foreach collection="effectiveBizCodes" item="code" open="(" separator="," close=")">
+                        #{code}
+                    </foreach>
+                    or v.biz_type_level3 in
+                    <foreach collection="effectiveBizCodes" item="code" open="(" separator="," close=")">
+                        #{code}
+                    </foreach>
+                )
+            </if>
+
+            <if test="feeColumnSql != null and feeColumnSql != '' and req.feeKeyword != null and req.feeKeyword != ''">
+                and ${feeColumnSql} like concat('%', #{req.feeKeyword}, '%')
+            </if>
+
+            <!-- 用户打标差异标记查询（tag_source=1，允许空值） -->
+            <if test="req.diffTypeUser != null">
+                <choose>
+                    <when test="req.diffTypeUser.size == 0">
+                        <!-- 传入空列表，表示查询用户清空所有标签的记录（存在CLEARED） -->
+                        and exists (
+                            select 1
+                            from recon_diff_detail d
+                            where d.recon_view_id = v.id
+                              and d.perspective = 'BILL'
+                              and d.tag_source = 1
+                              and d.diff_type = 'CLEARED'
+                              and d.is_deleted = 0
+                        )
+                    </when>
+                    <otherwise>
+                        <!-- 传入非空列表，查询匹配的差异标记 -->
+                        and exists (
+                            select 1
+                            from recon_diff_detail d
+                            where d.recon_view_id = v.id
+                              and d.perspective = 'BILL'
+                              and d.tag_source = 1
+                              and d.diff_type in
+                              <foreach collection="req.diffTypeUser" item="it" open="(" close=")" separator=",">
+                                  #{it}
+                              </foreach>
+                              and d.is_deleted = 0
+                        )
+                    </otherwise>
+                </choose>
+            </if>
+
+            <!-- 系统打标差异标记查询（tag_source=0） -->
+            <if test="req.diffTypeSystem != null and req.diffTypeSystem.size > 0">
+                and exists (
+                    select 1
+                    from recon_diff_detail d
+                    where d.recon_view_id = v.id
+                      and d.perspective = 'BILL'
+                      and d.tag_source = 0
+                      and d.diff_type in
+                      <foreach collection="req.diffTypeSystem" item="it" open="(" close=")" separator=",">
+                          #{it}
+                      </foreach>
+                      and d.is_deleted = 0
+                )
+            </if>
+
+            <if test="req.sheetNames != null and req.sheetNames.size > 0">
+                and v.sheet_name in
+                <foreach collection="req.sheetNames" item="it" open="(" close=")" separator=",">
+                    #{it}
+                </foreach>
+            </if>
+
+            <if test="req.countries != null and req.countries.size > 0">
+                and v.recipient_country in
+                <foreach collection="req.countries" item="it" open="(" close=")" separator=",">
+                    #{it}
+                </foreach>
+            </if>
+
+            <if test="effectiveFeeCodes != null and effectiveFeeCodes.size > 0">
+                and (
+                    v.bsq_fee_level3_code in
+                    <foreach collection="effectiveFeeCodes" item="code" open="(" separator="," close=")">
+                        #{code}
+                    </foreach>
+                    or v.bsq_fee_level2_code in
+                    <foreach collection="effectiveFeeCodes" item="code" open="(" separator="," close=")">
+                        #{code}
+                    </foreach>
+                    or v.bsq_fee_level1_code in
+                    <foreach collection="effectiveFeeCodes" item="code" open="(" separator="," close=")">
+                        #{code}
+                    </foreach>
+                )
+            </if>
+
+            and v.archive_status = 0
+            and v.is_deleted = 0
+        </where>
+    </sql>
+
+    <!-- ========== 分页查询（/recon/page 账单视角）- 优化方案：三步查询 ========== -->
+    
+    <!-- 1. 分页查询总数（只查 count，不 join） -->
+    <select id="selectBillPageCount" resultType="java.lang.Long">
+        <bind name="dateColumnSql" value="dateColumn == 'billingDate' ? 'v.billing_date' : (dateColumn == 'orderTime' ? 'v.order_time' : (dateColumn == 'estimatedPickupTime' ? 'v.estimated_pickup_time' : (dateColumn == 'shippingTime' ? 'v.shipping_time' : null)))"/>
+        <bind name="feeColumnSql" value="feeColumn == 'feeType' ? 'v.fee_type' : (feeColumn == 'feeName' ? 'v.fee_name' : (feeColumn == 'feeItem' ? 'v.fee_item' : null))"/>
+        select count(*)
+        from recon_bill_view v FORCE INDEX(PRIMARY)
+        <include refid="WhereClauseBill"/>
+    </select>
+
+    <!-- 2. 分页查询 id 列表（只查 id，不 join，不查大字段） -->
+    <select id="selectBillPageIds" resultType="java.lang.Long">
+        <bind name="dateColumnSql" value="dateColumn == 'billingDate' ? 'v.billing_date' : (dateColumn == 'orderTime' ? 'v.order_time' : (dateColumn == 'estimatedPickupTime' ? 'v.estimated_pickup_time' : (dateColumn == 'shippingTime' ? 'v.shipping_time' : null)))"/>
+        <bind name="feeColumnSql" value="feeColumn == 'feeType' ? 'v.fee_type' : (feeColumn == 'feeName' ? 'v.fee_name' : (feeColumn == 'feeItem' ? 'v.fee_item' : null))"/>
+        select v.id
+        from recon_bill_view v FORCE INDEX(PRIMARY)
+        <include refid="WhereClauseBill"/>
+        order by v.id desc
+    </select>
+
+    <!-- 3. 按 ids 回表查询详情（包含必要 join：warehouse + biz 分类映射表） -->
+    <select id="selectBillPageByIds" resultType="org.bsq.tms.fee.modules.reconciliation.domain.vo.ReconResultBaseVO">
+        <bind name="dateColumnSql" value="dateColumn == 'billingDate' ? 'v.billing_date' : (dateColumn == 'orderTime' ? 'v.order_time' : (dateColumn == 'estimatedPickupTime' ? 'v.estimated_pickup_time' : (dateColumn == 'shippingTime' ? 'v.shipping_time' : null)))"/>
+        <bind name="feeColumnSql" value="feeColumn == 'feeType' ? 'v.fee_type' : (feeColumn == 'feeName' ? 'v.fee_name' : (feeColumn == 'feeItem' ? 'v.fee_item' : null))"/>
+        select
+        <include refid="V_Base_Column_List"/>
+        , v.id as detail_id
+        , v.bsq_warehouse_code as warehouse_code
+        , w.warehouse_desc as warehouse_name
+        <include refid="Base_Join_List"/>
+        where v.id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by FIELD(v.id,
+        <foreach collection="ids" item="id" separator=",">
+            #{id}
+        </foreach>
+        )
+    </select>
+
+    <!-- ========== 原分页查询（保留，用于回退） ========== -->
+    <select id="selectBillPage" resultType="org.bsq.tms.fee.modules.reconciliation.domain.vo.ReconResultBaseVO">
+        <bind name="dateColumnSql" value="dateColumn == 'billingDate' ? 'v.billing_date' : (dateColumn == 'orderTime' ? 'v.order_time' : (dateColumn == 'estimatedPickupTime' ? 'v.estimated_pickup_time' : (dateColumn == 'shippingTime' ? 'v.shipping_time' : null)))"/>
+        <bind name="feeColumnSql" value="feeColumn == 'feeType' ? 'v.fee_type' : (feeColumn == 'feeName' ? 'v.fee_name' : (feeColumn == 'feeItem' ? 'v.fee_item' : null))"/>
+        select
+        <include refid="V_Base_Column_List"/>
+        , v.id as detail_id
+        , v.bsq_warehouse_code as warehouse_code
+        /*, d.diff_types as diff_types*/
+        , w.warehouse_desc as warehouse_name
+--         , fb1.category_name as fee_category_name
+--         , fb2.category_name as fee_sub_category_name
+--         , fb3.category_name as fee_dimension_name
+--         , bb1.category_name as biz_type_level1_name
+--         , bb2.category_name as biz_type_level2_name
+--         , bb3.category_name as biz_type_level3_name
+--         , ft.category_name as fee_type_name
+        <include refid="Base_Join_List"/>
+        <!--<include refid="DiffTypesJoinBill"/>-->
+        <include refid="WhereClauseBill"/>
+        order by v.id desc
+    </select>
+
+    <!-- ========== 导出游标查询（全量/差异） ========== -->
+    <sql id="ExportSelectColumns">
+        select
+        v.id AS id,
+        v.provider_short_name AS providerShortName,
+        v.billing_date AS billingDate,
+        v.accrual_time AS accrualTime,
+        v.bsq_warehouse_code AS warehouseCode,
+        w.warehouse_desc AS warehouseName,
+        v.diff_flag AS diffFlag,
+        v.recon_bill_no AS reconBillNo,
+        v.carrier AS carrier,
+        v.item AS item,
+        v.platform_order_no AS platformOrderNo,
+        v.overseas_sku AS overseasSku,
+        v.overseas_sku_bill AS overseasSkuBill,
+        v.overseas_sku_accrual AS overseasSkuAccrual,
+        v.qty_accrual AS qtyAccrual,
+        v.qty_bill AS qtyBill,
+        v.qty_diff AS qtyDiff,
+        v.box_bill AS boxBill,
+        v.box_accrual AS boxAccrual,
+        v.box_diff AS boxDiff,
+        v.pallet_count_bill AS palletCountBill,
+        v.pallet_count_accrual AS palletCountAccrual,
+        v.label_count AS labelCount,
+        v.sku_bill AS skuBill,
+        v.sku_accrual AS skuAccrual,
+        v.sku_diff AS skuDiff,
+        v.length_accrual AS lengthAccrual,
+        v.length_bill AS lengthBill,
+        v.length_diff AS lengthDiff,
+        v.width_accrual AS widthAccrual,
+        v.width_bill AS widthBill,
+        v.width_diff AS widthDiff,
+        v.height_accrual AS heightAccrual,
+        v.height_bill AS heightBill,
+        v.height_diff AS heightDiff,
+        v.volume_accrual AS volumeAccrual,
+        v.volume_bill AS volumeBill,
+        v.volume_diff AS volumeDiff,
+        v.weight_accrual AS weightAccrual,
+        v.weight_bill AS weightBill,
+        v.weight_diff AS weightDiff,
+        v.unit_price_accrual AS unitPriceAccrual,
+        v.unit_price_bill AS unitPriceBill,
+        v.unit_price_diff AS unitPriceDiff,
+        v.amount_accrual AS amountAccrual,
+        v.amount_bill AS amountBill,
+        v.amount_diff AS amountDiff,
+        v.bill_currency AS billCurrency,
+        v.accrual_currency AS accrualCurrency,
+        v.currency AS currency,
+        v.bsq_fee_level2_code AS feeSubCategoryCode,
+        c.category_name AS feeSubCategory,
+        v.bsq_fee_level3_code AS feeDimensionCode,
+        c2.category_name AS feeDimension,
+        v.fee_type AS feeType,
+        v.fee_name AS feeName,
+        v.zone_accrual AS zoneAccrual,
+        v.zone_bill AS zoneBill,
+        v.order_time AS orderTime,
+        v.estimated_pickup_time AS estimatedPickupTime,
+        v.shipping_time AS shippingTime,
+        v.overseas_outbound_time AS overseasOutboundTime,
+        v.receipt_time AS receiptTime,
+        v.storage_days AS storageDays,
+        v.storage_age_days AS storageAgeDays,
+        v.three_side_sum_cm AS threeSideSumCm,
+        v.specification AS specification,
+        v.sales_channel AS salesChannel,
+        v.customer_return_order_id AS customerReturnOrderId,
+        v.dimensions AS dimensions,
+        v.chargeable_weight AS chargeableWeight,
+        v.recipient_country AS recipientCountry,
+        v.channel AS channel,
+        v.fuel_bill AS fuelBill,
+        v.fuel_accrual AS fuelAccrual,
+        v.pay_company AS payCompany,
+        v.biz_type_level1 AS bizTypeLevel1,
+        v.biz_type_level2 AS bizTypeLevel2,
+        v.biz_type_level3 AS bizTypeLevel3,
+        v.transport_mode AS transportMode,
+        v.transport_channel AS transportChannel,
+        v.container_type AS containerType,
+        v.container_type_bill AS containerTypeBill,
+        v.container_type_accrual AS containerTypeAccrual,
+        v.product_line AS productLine,
+        v.category_level1 AS categoryLevel1,
+        v.category_level3 AS categoryLevel3,
+        v.model AS model,
+        v.order_quantity AS orderQuantity,
+        v.shop_code AS shopCode,
+        v.shop_name AS shopName,
+        v.shop_entity AS shopEntity,
+        v.key_business_code AS keyBusinessCode,
+        v.inventory_age_bucket AS inventoryAgeBucket,
+        v.bsq_fee_level1_code AS feeCategory,
+        c1.category_name AS feeCategoryName,
+        v.sheet_name AS sheetName,
+        v.outbound_order_no AS outboundOrderNo,
+        v.reference_order_no AS referenceOrderNo,
+        v.overseas_order_no AS overseasOrderNo,
+        v.isa_no AS isaNo,
+        v.arn_no AS arnNo,
+        v.tracking_no AS trackingNo,
+        v.note AS note,
+        v.length_unit_type AS lengthUnit,
+        v.width_unit_type AS widthUnit,
+        v.height_unit_type AS heightUnit,
+        v.weight_unit_type AS weightUnit
+        from recon_bill_view v
+        LEFT JOIN base_warehouse w ON w.warehouse_code = v.bsq_warehouse_code
+        LEFT JOIN fee_accrual_fee_mapping_category c1 ON c1.category_code = v.bsq_fee_level1_code AND c1.is_deleted = 0 AND
+        c1.status = 1 AND c1.category_type = 'FEE' AND c1.category_level = 1
+        LEFT JOIN fee_accrual_fee_mapping_category c ON c.category_code = v.bsq_fee_level2_code AND c.is_deleted = 0 AND
+        c.status = 1 AND c.category_type = 'FEE' AND c.category_level = 2
+        LEFT JOIN fee_accrual_fee_mapping_category c2 ON c2.category_code = v.bsq_fee_level3_code AND c2.is_deleted = 0 AND
+        c2.status = 1 AND c2.category_type = 'FEE' AND c2.category_level = 3
+    </sql>
+
+    <sql id="ExportWhereBasic">
+        <where>
+            v.archive_status = 0
+            <if test="request.startTime != null">
+                AND v.billing_date >= #{request.startTime}
+            </if>
+            <if test="request.endTime != null">
+                AND v.billing_date &lt;= #{request.endTime}
+            </if>
+            <if test="request.ctx != null and request.ctx.warehouseCodes != null and request.ctx.warehouseCodes.size() > 0">
+                AND (v.bsq_warehouse_code IN
+                <foreach collection="request.ctx.warehouseCodes" item="code" open="(" separator="," close=")">
+                    #{code}
+                </foreach>
+                OR v.ecm_warehouse_code IN
+                <foreach collection="request.ctx.warehouseCodes" item="code" open="(" separator="," close=")">
+                    #{code}
+                </foreach>
+                )
+            </if>
+            <if test="request.ctx != null and request.ctx.bsqVendorCodes != null and request.ctx.bsqVendorCodes.size() > 0">
+                AND v.bsq_vendor_code IN
+                <foreach collection="request.ctx.bsqVendorCodes" item="code" open="(" separator="," close=")">
+                    #{code}
+                </foreach>
+            </if>
+            <if test="request.ctx != null and request.ctx.ecmVendorCodes != null and request.ctx.ecmVendorCodes.size() > 0">
+                AND v.ecm_vendor_code IN
+                <foreach collection="request.ctx.ecmVendorCodes" item="code" open="(" separator="," close=")">
+                    #{code}
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="listDiffForExport" resultType="org.bsq.tms.fee.modules.reconciliation.domain.vo.ReconResultBaseVO">
+        <bind name="dateColumnSql" value="dateColumn == 'billingDate' ? 'v.billing_date' : (dateColumn == 'orderTime' ? 'v.order_time' : (dateColumn == 'estimatedPickupTime' ? 'v.estimated_pickup_time' : (dateColumn == 'shippingTime' ? 'v.shipping_time' : null)))"/>
+        <bind name="feeColumnSql" value="feeColumn == 'feeType' ? 'v.fee_type' : (feeColumn == 'feeName' ? 'v.fee_name' : (feeColumn == 'feeItem' ? 'v.fee_item' : null))"/>
+        select
+        <include refid="V_Base_Column_List"/>
+        , v.id
+        , v.bsq_warehouse_code as warehouse_code
+        , w.warehouse_desc as warehouse_name
+        <include refid="Base_Join_List"/>
+        <include refid="WhereClauseBill"/>
+        <!-- 差异导出：确保只导出有差异的记录（排除CLEARED），WhereClauseBill中已包含差异标记过滤条件 -->
+        AND exists (
+            select 1
+            from recon_diff_detail d
+            where d.recon_view_id = v.id
+              and d.perspective = 'BILL'
+              and d.is_deleted = 0
+              and d.diff_type != 'CLEARED'
+        )
+        <if test="req != null and req.lastId != null">
+            AND v.id &gt; #{req.lastId}
+        </if>
+        ORDER BY v.id ASC
+        LIMIT #{req.pageSize}
+    </select>
+
+    <!-- ========== 维度查询：服务商编码（来源 + 模糊/精确） ========== -->
+    <select id="selectVendorCodes" resultType="java.lang.String">
+        <choose>
+            <when test="source == 'BSQ'">
+                select distinct vendor_code
+                from (
+                    select v.bsq_vendor_code as vendor_code, v.provider_short_name as provider_name
+                    from recon_bill_view v
+                    where v.bsq_vendor_code is not null
+                    union
+                    select a.bsq_vendor_code as vendor_code, a.provider_short_name as provider_name
+                    from recon_accrual_view a
+                    where a.bsq_vendor_code is not null
+                ) t
+                <where>
+                    <if test="keyword != null and keyword != ''">
+                        <choose>
+                            <when test="exact">
+                                and (t.vendor_code = #{keyword} or t.provider_name = #{keyword})
+                            </when>
+                            <otherwise>
+                                and (t.vendor_code like concat('%', #{keyword}, '%')
+                                    or t.provider_name like concat('%', #{keyword}, '%'))
+                            </otherwise>
+                        </choose>
+                    </if>
+                </where>
+                limit #{limit}
+            </when>
+            <otherwise>
+                <!-- 默认 ECM -->
+                select distinct vendor_code
+                from (
+                    select v.ecm_vendor_code as vendor_code, v.provider_short_name as provider_name
+                    from recon_bill_view v
+                    where v.ecm_vendor_code is not null
+                    union
+                    select a.ecm_vendor_code as vendor_code, a.provider_short_name as provider_name
+                    from recon_accrual_view a
+                    where a.ecm_vendor_code is not null
+                ) t
+                <where>
+                    <if test="keyword != null and keyword != ''">
+                        <choose>
+                            <when test="exact">
+                                and (t.vendor_code = #{keyword} or t.provider_name = #{keyword})
+                            </when>
+                            <otherwise>
+                                and (t.vendor_code like concat('%', #{keyword}, '%')
+                                    or t.provider_name like concat('%', #{keyword}, '%'))
+                            </otherwise>
+                        </choose>
+                    </if>
+                </where>
+                limit #{limit}
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- ========== 维度查询：仓库名称 -> 仓库编码 ========== -->
+    <select id="selectWarehouseCodes" resultType="java.lang.String">
+        select distinct bw.warehouse_code
+        from base_warehouse bw
+        where bw.is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            and bw.warehouse_desc like concat('%', #{keyword}, '%')
+        </if>
+        order by bw.warehouse_code
+        limit #{limit}
+    </select>
+
+	<select id="listDetailForExport" resultType="org.bsq.tms.fee.modules.reconciliation.domain.vo.ReconResultBaseVO">
+        <bind name="dateColumnSql" value="dateColumn == 'billingDate' ? 'v.billing_date' : (dateColumn == 'orderTime' ? 'v.order_time' : (dateColumn == 'estimatedPickupTime' ? 'v.estimated_pickup_time' : (dateColumn == 'shippingTime' ? 'v.shipping_time' : null)))"/>
+        <bind name="feeColumnSql" value="feeColumn == 'feeType' ? 'v.fee_type' : (feeColumn == 'feeName' ? 'v.fee_name' : (feeColumn == 'feeItem' ? 'v.fee_item' : null))"/>
+        select
+        <include refid="V_Base_Column_List"/>
+        , v.id
+        , v.bsq_warehouse_code as warehouse_code
+        , w.warehouse_desc as warehouse_name
+--         , fb1.category_name as fee_category_name
+--         , fb2.category_name as fee_sub_category_name
+--         , fb3.category_name as fee_dimension_name
+--         , bb1.category_name as biz_type_level1_name
+--         , bb2.category_name as biz_type_level2_name
+--         , bb3.category_name as biz_type_level3_name
+--         , ft.category_name as fee_type_name
+        <include refid="Base_Join_List"/>
+        <include refid="WhereClauseBill"/>
+        <if test="req != null and req.lastId != null">
+            AND v.id &gt; #{req.lastId}
+        </if>
+        ORDER BY v.id ASC
+        LIMIT #{req.pageSize}
+    </select>
+</mapper>
+

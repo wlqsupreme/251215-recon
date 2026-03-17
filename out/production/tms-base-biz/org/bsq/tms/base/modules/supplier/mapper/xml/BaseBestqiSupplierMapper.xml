@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.base.modules.supplier.mapper.BaseBestqiSupplierMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="org.bsq.tms.base.modules.supplier.domain.entity.BaseBestqiSupplier">
+        <id column="id" property="id"/>
+        <result column="internal_id" property="internalId"/>
+        <result column="code" property="code"/>
+        <result column="supplier_code" property="supplierCode"/>
+        <result column="short_name" property="shortName"/>
+        <result column="full_name" property="fullName"/>
+        <result column="english_full_name" property="englishFullName"/>
+        <result column="english_address" property="englishAddress"/>
+        <result column="chinese_address" property="chineseAddress"/>
+        <result column="company_code" property="companyCode"/>
+        <result column="currency_code" property="currencyCode"/>
+        <result column="original_country_code" property="originalCountryCode"/>
+        <result column="payment_dates" property="paymentDates"/>
+        <result column="purchase_terms" property="purchaseTerms"/>
+        <result column="qc_area_code" property="qcAreaCode"/>
+        <result column="dm_employee_no" property="dmEmployeeNo"/>
+        <result column="src_employee_no" property="srcEmployeeNo"/>
+        <result column="email" property="email"/>
+        <result column="type" property="type"/>
+        <result column="is_inactive" property="isInactive"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="source_created_time" property="sourceCreatedTime"/>
+        <result column="source_updated_time" property="sourceUpdatedTime"/>
+    </resultMap>
+
+    <!-- 扩展结果映射（包含关联表字段） -->
+    <resultMap id="SupplierListResultMap" type="org.bsq.tms.base.modules.supplier.domain.dto.BaseBestqiSupplierQueryResultDTO" extends="BaseResultMap">
+        <result column="pay_company_code" property="payCompanyCode"/>
+        <result column="pay_company_name" property="payCompanyName"/>
+        <result column="ec_supplier_info" property="ecSupplierInfo"/>
+        <result column="ec_supplier_name" property="ecSupplierName"/>
+        <result column="ec_supplier_code" property="ecSupplierCode"/>
+        <result column="ec_supplier_status" property="ecSupplierStatus"/>
+    </resultMap>
+
+    <!-- 倍思奇服务商列表查询（不包含易仓服务商信息，避免GROUP BY问题） -->
+    <select id="queryBestqiSupplierList" resultMap="SupplierListResultMap">
+        SELECT DISTINCT
+            bs.id,
+            bs.internal_id,
+            bs.code,
+            bs.supplier_code,
+            bs.short_name,
+            bs.full_name,
+            bs.english_full_name,
+            bs.english_address,
+            bs.chinese_address,
+            bs.company_code,
+            bs.currency_code,
+            bs.original_country_code,
+            bs.payment_dates,
+            bs.purchase_terms,
+            bs.qc_area_code,
+            bs.dm_employee_no,
+            bs.src_employee_no,
+            bs.email,
+            bs.type,
+            bs.is_inactive,
+            bs.is_deleted,
+            bs.created_time,
+            bs.updated_time,
+            bs.created_by,
+            bs.updated_by,
+            bs.source_created_time,
+            bs.source_updated_time,
+            c.id AS pay_company_id,
+            c.code AS pay_company_code,
+            c.name AS pay_company_name
+        FROM base_bestqi_supplier bs
+        LEFT JOIN base_bestqi_supplier_bind_pay_company bp 
+            ON bs.id = bp.bestqi_suppliper_id AND bp.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier_company c 
+            ON bp.bestqi_suppliper_company_id = c.id AND c.is_deleted = 0
+        WHERE bs.is_deleted = 0 and bs.full_name !=''
+
+        <!-- 下拉框查询条件（使用 searchField 枚举） -->
+        <if test="query.searchField != null and query.searchValue != null and query.searchValue != ''">
+            <choose>
+                <!-- 模糊搜索（倍思奇服务商代码/简称/全称、易仓服务商代码/名称、付款公司） -->
+                <when test="query.searchField == 'FUZZY_SEARCH'">
+                    AND (
+                        bs.code LIKE CONCAT('%', #{query.searchValue}, '%')
+                        OR bs.short_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                        OR bs.full_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                        OR c.name LIKE CONCAT('%', #{query.searchValue}, '%')
+                        OR EXISTS (
+                            SELECT 1
+                            FROM base_bestqi_supplier_bind_ec be2
+                            INNER JOIN base_supplier s2 ON be2.base_supplier_id = s2.id AND s2.is_deleted = 0
+                            WHERE be2.bestqi_suppliper_id = bs.id
+                              AND be2.is_deleted = 0
+                              AND (
+                                  s2.sp_code LIKE CONCAT('%', #{query.searchValue}, '%')
+                                  OR s2.sp_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                              )
+                        )
+                    )
+                </when>
+                
+                <!-- 倍思奇服务商名称-模糊搜索（全称） -->
+                <when test="query.searchField == 'BESTQI_SUPPLIER_NAME_LIKE'">
+                    AND bs.full_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                </when>
+                
+                <!-- 倍思奇服务商简称-模糊搜索 -->
+                <when test="query.searchField == 'BESTQI_SUPPLIER_SHORT_LIKE'">
+                    AND bs.short_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                </when>
+                
+                <!-- 付款公司-模糊搜索 -->
+                <when test="query.searchField == 'PAY_COMPANY_LIKE'">
+                    AND c.name LIKE CONCAT('%', #{query.searchValue}, '%')
+                </when>
+                
+                <!-- 易仓服务商-模糊搜索 -->
+                <when test="query.searchField == 'EC_SUPPLIER_LIKE'">
+                    AND EXISTS (
+                        SELECT 1
+                        FROM base_bestqi_supplier_bind_ec be2
+                        INNER JOIN base_supplier s2 ON be2.base_supplier_id = s2.id AND s2.is_deleted = 0
+                        WHERE be2.bestqi_suppliper_id = bs.id
+                          AND be2.is_deleted = 0
+                          AND (
+                              s2.sp_code LIKE CONCAT('%', #{query.searchValue}, '%')
+                              OR s2.sp_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                          )
+                    )
+                </when>
+                
+                <!-- 易仓服务商代码-精准搜索 -->
+                <when test="query.searchField == 'EC_SUPPLIER_CODE_EXACT'">
+                    AND EXISTS (
+                        SELECT 1
+                        FROM base_bestqi_supplier_bind_ec be2
+                        INNER JOIN base_supplier s2 ON be2.base_supplier_id = s2.id AND s2.is_deleted = 0
+                        WHERE be2.bestqi_suppliper_id = bs.id
+                          AND be2.is_deleted = 0
+                          AND s2.sp_code = #{query.searchValue}
+                    )
+                </when>
+            </choose>
+        </if>
+
+        <!-- 排序 -->
+        <choose>
+            <when test="query.column != null and query.column != '' and query.order != null and query.order != ''">
+                ORDER BY bs.${query.column} ${query.order}
+            </when>
+            <otherwise>
+                ORDER BY bs.updated_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 批量查询倍思奇服务商的易仓服务商信息（返回详细信息用于构建VO） -->
+    <select id="queryEcSuppliersByBestqiIds" resultType="org.bsq.tms.base.modules.supplier.domain.dto.EcSupplierRelationDTO">
+        SELECT
+            be.bestqi_suppliper_id AS bestqiSupplierId,
+            s.id AS id,
+            s.sp_code AS spCode,
+            s.sp_name AS spName
+        FROM base_bestqi_supplier_bind_ec be
+        INNER JOIN base_supplier s ON be.base_supplier_id = s.id AND s.is_deleted = 0
+        WHERE be.is_deleted = 0
+          AND be.bestqi_suppliper_id IN
+        <foreach collection="bestqiSupplierIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY be.bestqi_suppliper_id, s.sp_code
+    </select>
+
+    <!--
+        查询倍思奇服务商下拉列表（不分页）
+
+        业务说明：
+        - 用于前端下拉列表选择
+        - 返回服务商ID、简称、全称、英文全称、是否绑定
+        - is_deleted = 0 的服务商
+        - 支持按绑定状态筛选：null-全部，0-未绑定，1-已绑定
+        - 绑定状态判断：只有绑定到启用中的价卡（status=1）才算已绑定
+
+        表关系：
+        - base_bestqi_supplier (a) - 倍思奇服务商表（主表）
+        - price_card_binding (b) - 价格卡绑定表
+        - price_card (c) - 价卡主表
+        
+        注意：使用子查询避免重复，确保每个服务商只返回一条记录
+    -->
+    <select id="queryBestqiSupplierListForDropdown" resultType="org.bsq.tms.base.modules.supplier.domain.vo.BaseBestqiSupplierDropdownVO">
+        SELECT
+            a.id AS id,
+            a.short_name AS shortName,
+            a.full_name AS fullName,
+            a.english_full_name AS englishFullName,
+            IF(active_bindings.reference_id IS NOT NULL, 1, 0) AS bindingStatus,
+            a.code as code
+        FROM base_bestqi_supplier a
+        LEFT JOIN (
+            SELECT DISTINCT b.reference_id
+            FROM price_card_binding b
+            INNER JOIN price_card c ON b.price_card_id = c.id 
+                AND c.status = 1 
+                AND c.is_deleted = 0
+            WHERE b.card_type = 'tob' 
+                AND b.is_deleted = 0
+        ) active_bindings ON active_bindings.reference_id = a.id
+        WHERE a.is_deleted = 0
+        and a.full_name !='' and a.full_name is not null
+        and a.short_name !='' and a.short_name is not null
+        <!-- 绑定状态筛选 -->
+        <if test="bindingStatus != null">
+            <choose>
+                <when test="bindingStatus == 0">
+                    <!-- 未绑定：没有被任何启用中的价卡绑定 -->
+                    AND active_bindings.reference_id IS NULL
+                </when>
+                <when test="bindingStatus == 1">
+                    <!-- 已绑定：至少被一个启用中的价卡绑定 -->
+                    AND active_bindings.reference_id IS NOT NULL
+                </when>
+            </choose>
+        </if>
+
+        ORDER BY a.code
+    </select>
+
+    <!--
+        查询已被其他启用中的价卡绑定的倍思奇服务商列表（用于价卡启用时的冲突检测）
+        
+        业务说明：
+        - 当价卡被禁用后重新启用时，需要检查该价卡原本绑定的服务商是否已被其他启用中的价卡绑定
+        - 返回服务商ID、简称、全称、英文全称、是否被其他价卡绑定
+        - 绑定状态判断：如果服务商被其他启用中的价卡（status=1且非当前价卡）绑定，则算已绑定
+        
+        表关系：
+        - base_bestqi_supplier (a) - 倍思奇服务商表（主表）
+        - price_card_binding (original) - 当前价卡的绑定关系
+        - price_card_binding (other) - 其他价卡的绑定关系
+        - price_card (pc) - 其他价卡的主表信息
+    -->
+    <select id="queryBestqiSuppliersForPriceCardReactivation" resultType="org.bsq.tms.base.modules.supplier.domain.vo.BaseBestqiSupplierDropdownVO">
+        SELECT 
+            a.id AS id,
+            a.short_name AS shortName,
+            a.full_name AS fullName,
+            a.english_full_name AS englishFullName,
+            IF(other_bindings.reference_id IS NOT NULL, 1, 0) AS bindingStatus
+        FROM base_bestqi_supplier a
+        INNER JOIN price_card_binding original 
+            ON original.reference_id = a.id
+            AND original.card_type = 'tob'
+            AND original.price_card_id = #{priceCardId}
+            AND original.is_deleted = 0
+        LEFT JOIN (
+            SELECT DISTINCT b.reference_id
+            FROM price_card_binding b
+            INNER JOIN price_card pc ON b.price_card_id = pc.id 
+                AND pc.status = 1 
+                AND pc.is_deleted = 0
+            WHERE b.card_type = 'tob' 
+                AND b.is_deleted = 0
+                AND b.price_card_id != #{priceCardId}
+        ) other_bindings ON other_bindings.reference_id = a.id
+        WHERE a.is_deleted = 0
+        
+        <!-- 绑定状态筛选 -->
+        <if test="bindingStatus != null">
+            <choose>
+                <when test="bindingStatus == 0">
+                    <!-- 未被其他价卡绑定 -->
+                    AND other_bindings.reference_id IS NULL
+                </when>
+                <when test="bindingStatus == 1">
+                    <!-- 已被其他价卡绑定 -->
+                    AND other_bindings.reference_id IS NOT NULL
+                </when>
+            </choose>
+        </if>
+        
+        ORDER BY a.code
+    </select>
+
+</mapper>

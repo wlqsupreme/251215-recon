@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.inventoryage.mapper.InventoryAgeDailyReportMapper">
+
+    <!-- XML 格式 - 清晰易读 -->
+    <insert id="insertOrUpdateBatch" parameterType="java.util.List">
+        INSERT INTO inventory_age_daily_report (
+        snapshot_date,
+        warehouse_id,
+        warehouse_name,
+        sku,
+        inbound_date,
+        channel,
+        channel_name,
+        qty,
+        volume,
+        age,
+        created_time,
+        updated_time
+        ) VALUES
+        <foreach collection="reportList" item="item" separator=",">
+            (
+            #{item.snapshotDate},
+            #{item.warehouseId},
+            #{item.warehouseName},
+            #{item.sku},
+            #{item.inboundDate},
+            #{item.channel},
+            #{item.channelName},
+            #{item.qty},
+            #{item.volume},
+            #{item.age},
+            NOW(),
+            NOW()
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        warehouse_name = VALUES(warehouse_name),
+        inbound_date = VALUES(inbound_date),
+        channel_name = VALUES(channel_name),
+        qty = VALUES(qty),
+        volume = VALUES(volume),
+        age = VALUES(age),
+        updated_time = NOW()
+    </insert>
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="org.bsq.tms.fee.modules.inventoryage.domain.entity.InventoryAgeDailyReport">
+        <id column="id" property="id" />
+        <result column="snapshot_date" property="snapshotDate" />
+        <result column="warehouse_id" property="warehouseId" />
+        <result column="warehouse_name" property="warehouseName" />
+        <result column="sku" property="sku" />
+        <result column="inbound_date" property="inboundDate" />
+        <result column="channel" property="channel" />
+        <result column="channel_name" property="channelName" />
+        <result column="qty" property="qty" />
+        <result column="volume" property="volume" />
+        <result column="age" property="age" />
+        <result column="created_time" property="createdTime" />
+        <result column="updated_time" property="updatedTime" />
+    </resultMap>
+
+    <!-- 根据条件批量查询库龄日报数据 -->
+    <select id="selectByConditions" resultMap="BaseResultMap">
+        SELECT 
+            id, snapshot_date, warehouse_id, warehouse_name, sku, inbound_date,
+            channel, channel_name, qty, volume, age, created_time, updated_time
+        FROM inventory_age_daily_report
+        WHERE snapshot_date = #{snapshotDate}
+        <if test="warehouseNames != null and warehouseNames.size() > 0">
+            AND warehouse_name IN
+            <foreach collection="warehouseNames" item="warehouseName" open="(" separator="," close=")">
+                #{warehouseName}
+            </foreach>
+        </if>
+        <if test="items != null and items.size() > 0">
+            AND sku IN
+            <foreach collection="items" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        ORDER BY warehouse_name ASC, sku ASC, channel ASC
+    </select>
+
+</mapper>

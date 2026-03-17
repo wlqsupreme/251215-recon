@@ -1,0 +1,266 @@
+{
+  "main": {
+    "id": "0f580aad3fadb3f5",
+    "type": "split",
+    "children": [
+      {
+        "id": "adc0ccd9a89b4836",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f21be24451cfe762",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "文档-trackinging/TMS-尾程轨迹开发设计方案.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "TMS-尾程轨迹开发设计方案"
+            }
+          },
+          {
+            "id": "b4c4fc8f9e2180e3",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "映射.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "映射"
+            }
+          },
+          {
+            "id": "f8f5f7ee8e70e2f8",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "未命名.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "未命名"
+            }
+          }
+        ],
+        "currentTab": 2
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "c08cb4cf3407bbf2",
+    "type": "split",
+    "children": [
+      {
+        "id": "e150b0be8a20802f",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e8b0d7f4f0bff3ce",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "18e94e0e656bafd9",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "1620b1995f0110fa",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "书签"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 314.5
+  },
+  "right": {
+    "id": "ecfc3ea22f458777",
+    "type": "split",
+    "children": [
+      {
+        "id": "521f92d3927566cb",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "1c9311a24ee2691e",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "响应.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "响应 的反向链接列表"
+            }
+          },
+          {
+            "id": "ad854e0a258a5ebe",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "响应.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "响应 的出链列表"
+            }
+          },
+          {
+            "id": "6257c273e461d6d1",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "42ef8ce75414ed97",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          },
+          {
+            "id": "ce3c96658288666c",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "响应.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "响应 的大纲"
+            }
+          }
+        ],
+        "currentTab": 3
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "bases:新建数据库": false,
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false
+    }
+  },
+  "active": "f8f5f7ee8e70e2f8",
+  "lastOpenFiles": [
+    "tms-fee/tms-fee-biz/target/classes/org/bsq/tms/fee/modules/base/mapper/xml/BaseShippingMethodMapper.xml",
+    "tms-fee/tms-fee-start/target/test-classes/accrual/README.md",
+    "tms-fee/tms-fee-biz/target/classes/generator/mapper/StorageBillImportRecordSheetMapper.xml",
+    "tms-fee/tms-fee-biz/target/classes/generator/mapper",
+    "tms-fee/tms-fee-biz/target/classes/generator",
+    "tms-fee/tms-fee-biz/target/classes/org/bsq/tms/fee/modules/tracking/mapper/TrackingWarnRuleMapper.class",
+    "tms-fee/tms-fee-biz/target/classes/org/bsq/tms/fee/modules/tracking/mapper/TrackingWarnRuleConditionMapper.class",
+    "tms-fee/tms-fee-biz/target/classes/org/bsq/tms/fee/modules/tracking/domain/enums/ApiType.class",
+    "tms-fee/tms-fee-biz/target/classes/org/bsq/tms/fee/modules/tracking/domain/enums/TrackApiEnum.class",
+    "tms-fee/tms-fee-biz/target/classes/org/bsq/tms/fee/modules/tracking/domain/dto/track17/Track17FullResDTO$Milestone.class",
+    "tms-fee/tms-fee-biz/target/classes/org/bsq/tms/fee/modules/storage/processor/ValidationResult$ValidationResultBuilder.class",
+    "tms-fee/tms-fee-biz/target/classes/org/bsq/tms/fee/modules/storage/processor/ValidationResult.class",
+    "映射.md",
+    "未命名.md",
+    "响应.md",
+    "文档-reconv2/未命名.md",
+    "文档-trackinging/TMS-尾程轨迹开发设计方案.md",
+    "tms-fee/tms-fee-start/target/classes/README.md",
+    "tms-base/tms-base-start/target/classes/README.md",
+    "文档-trackinging/trajectory-plan.md",
+    "out/production/tms-base-start/README.md",
+    "文档-trackinging/Pasted image 20260115194702.png",
+    "文档-trackinging/img_v3_02tu_ab5c9a8b-000a-4f8c-bf23-d72a067c453g.jpg",
+    "tracking/tms-tracking-start/target/classes/README.md",
+    "文档-trackinging/cursor_tracking_outbound_order_controll.md",
+    "文档-trackinging/tracking_outbound_order_controll.md",
+    "Pasted image 20260115194702.png",
+    "img_v3_02tu_ab5c9a8b-000a-4f8c-bf23-d72a067c453g.jpg",
+    "tracking/TrackingOutboundOrderTestCases.md",
+    "tms-common/specs/001-task-center/tasks.md",
+    "tms-common/specs/001-task-center/spec.md",
+    "tms-common/specs/001-task-center/README.md",
+    "tms-common/specs/001-task-center/research.md",
+    "tms-common/specs/001-task-center/plan.md",
+    "tms-common/specs/001-task-center/quickstart.md",
+    "tms-common/specs/001-task-center/data-model.md",
+    "tms-common/EASYEXCEL-GUIDE.md",
+    "tracking/cursor_tracking_outbound_order_controll.md",
+    "tracking/TMS-尾程轨迹开发设计方案.md",
+    "tracking/log.md",
+    "tracking/尾程轨迹--列表查询映射_Sheet1.png",
+    "尾程轨迹--列表查询映射_Sheet1.png",
+    "图/尾程轨迹原型/image (1).png",
+    "图/尾程轨迹原型/image (2).png",
+    "图/尾程轨迹原型/image (3).png",
+    "图/尾程轨迹原型/image (4).png",
+    "未命名.canvas"
+  ]
+}

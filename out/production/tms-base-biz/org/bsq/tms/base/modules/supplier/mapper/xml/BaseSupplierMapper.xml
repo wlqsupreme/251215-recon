@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.base.modules.supplier.mapper.BaseSupplierMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="org.bsq.tms.base.modules.supplier.domain.entity.BaseSupplier">
+        <id column="id" property="id" />
+        <result column="refrence_id" property="refrenceId" />
+        <result column="sp_code" property="spCode" />
+        <result column="sp_name" property="spName" />
+        <result column="status" property="status" />
+        <result column="source_platform" property="sourcePlatform" />
+        <result column="created_time" property="createdTime" />
+        <result column="updated_time" property="updatedTime" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="source_created_time" property="sourceCreatedTime" />
+        <result column="source_updated_time" property="sourceUpdatedTime" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+
+    <!-- 服务商列表结果映射 -->
+    <resultMap id="SupplierListResultMap" type="org.bsq.tms.base.modules.supplier.domain.dto.SupplierListDTO" extends="BaseResultMap">
+        <result column="bestqi_supplier_name" property="bestqiSupplierName"/>
+    </resultMap>
+
+    <!-- 服务商信息（含倍思奇服务商ID）结果映射 -->
+    <resultMap id="SupplierWithBestqiResultMap" type="org.bsq.tms.base.modules.supplier.domain.dto.SupplierWithBestqiDTO">
+        <id column="id" property="id" />
+        <result column="refrence_id" property="refrenceId" />
+        <result column="sp_code" property="spCode" />
+        <result column="sp_name" property="spName" />
+        <result column="status" property="status" />
+        <result column="source_platform" property="sourcePlatform" />
+        <result column="created_time" property="createdTime" />
+        <result column="updated_time" property="updatedTime" />
+        <result column="created_by" property="createdBy" />
+        <result column="updated_by" property="updatedBy" />
+        <result column="is_deleted" property="isDeleted" />
+        <result column="bestqi_supplier_id" property="bestqiSupplierId" />
+        <result column="bestqi_supplier_code" property="bestqiSupplierCode" />
+        <result column="bestqi_supplier_name" property="bestqiSupplierName" />
+        <result column="sm_code" property="smCode" />
+        <result column="sm_name_cn" property="smNameCn" />
+    </resultMap>
+
+    <!-- 
+        查询服务商信息列表（用于服务商信息弹窗-易仓tab）
+        
+        业务说明：
+        1. 查询base_supplier表的服务商数据
+        2. 用于服务商信息弹窗的易仓服务商tab
+        3. 模糊搜索：倍思奇服务商名称/代码、易仓服务商名称/代码、子公司、主要所属公司
+        
+        性能优化：
+        1. 使用LEFT JOIN关联倍思奇服务商（不是所有易仓服务商都有倍思奇绑定）
+        2. 建议在以下字段添加索引：
+           - base_supplier.status, is_deleted
+           - base_bestqi_supplier_bind_ec.base_supplier_id, bestqi_suppliper_id
+    -->
+    <select id="querySupplierInfo" resultMap="SupplierListResultMap">
+        SELECT
+            s.id,
+            s.refrence_id,
+            s.sp_code,
+            s.sp_name,
+            s.status,
+            s.source_platform,
+            s.created_time,
+            s.updated_time,
+            s.created_by,
+            s.updated_by,
+            s.is_deleted,
+            bs.full_name AS bestqi_supplier_name
+        FROM base_supplier s
+        LEFT JOIN base_bestqi_supplier_bind_ec be ON s.id = be.base_supplier_id AND be.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier bs ON be.bestqi_suppliper_id = bs.id AND bs.is_deleted = 0
+        WHERE s.is_deleted = 0
+        
+        <!-- 服务商状态筛选 -->
+        <if test="query.supplierStatus != null">
+            AND s.status = #{query.supplierStatus}
+        </if>
+        
+        <!-- 搜索条件（用于服务商信息弹窗） -->
+        <if test="query.searchField != null and query.searchValue != null and query.searchValue != ''">
+            <choose>
+                <!-- 模糊搜索：倍思奇服务商、易仓服务商、子公司、主要所属公司 -->
+                <when test="query.searchField == 'FUZZY_SEARCH'">
+                    AND (
+                        -- 易仓服务商搜索
+                        s.sp_code LIKE CONCAT('%', #{query.searchValue}, '%')
+                        OR s.sp_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                        -- 倍思奇服务商搜索
+                        OR EXISTS (
+                            SELECT 1 
+                            FROM base_bestqi_supplier_bind_ec be2
+                            INNER JOIN base_bestqi_supplier bs2 ON be2.bestqi_suppliper_id = bs2.id AND bs2.is_deleted = 0
+                            WHERE be2.base_supplier_id = s.id
+                              AND be2.is_deleted = 0
+                              AND (
+                                  bs2.code LIKE CONCAT('%', #{query.searchValue}, '%')
+                                  OR bs2.short_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                                  OR bs2.full_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                              )
+                        )
+                        -- 子公司/主要所属公司搜索（通过付款公司关联表）
+                        OR EXISTS (
+                            SELECT 1 
+                            FROM base_bestqi_supplier_bind_ec be2
+                            INNER JOIN base_bestqi_supplier bs2 ON be2.bestqi_suppliper_id = bs2.id AND bs2.is_deleted = 0
+                            INNER JOIN base_bestqi_supplier_bind_pay_company bpc ON bs2.id = bpc.bestqi_suppliper_id AND bpc.is_deleted = 0
+                            INNER JOIN base_bestqi_supplier_company bc ON bpc.bestqi_suppliper_company_id = bc.id AND bc.is_deleted = 0
+                            WHERE be2.base_supplier_id = s.id
+                              AND be2.is_deleted = 0
+                              AND bc.name LIKE CONCAT('%', #{query.searchValue}, '%')
+                        )
+                    )
+                </when>
+                
+                <!-- 倍思奇服务商名称-模糊搜索 -->
+                <when test="query.searchField == 'BESTQI_SUPPLIER_NAME_LIKE'">
+                    AND EXISTS (
+                        SELECT 1 
+                        FROM base_bestqi_supplier_bind_ec be2
+                        INNER JOIN base_bestqi_supplier bs2 ON be2.bestqi_suppliper_id = bs2.id AND bs2.is_deleted = 0
+                        WHERE be2.base_supplier_id = s.id
+                          AND be2.is_deleted = 0
+                          AND bs2.full_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                    )
+                </when>
+                
+                <!-- 倍思奇服务商简称-模糊搜索 -->
+                <when test="query.searchField == 'BESTQI_SUPPLIER_SHORT_LIKE'">
+                    AND EXISTS (
+                        SELECT 1 
+                        FROM base_bestqi_supplier_bind_ec be2
+                        INNER JOIN base_bestqi_supplier bs2 ON be2.bestqi_suppliper_id = bs2.id AND bs2.is_deleted = 0
+                        WHERE be2.base_supplier_id = s.id
+                          AND be2.is_deleted = 0
+                          AND bs2.short_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                    )
+                </when>
+                
+                <!-- 子公司-模糊搜索（通过付款公司关联表） -->
+                <when test="query.searchField == 'SUBSIDIARY_COMPANY_LIKE'">
+                    AND EXISTS (
+                        SELECT 1 
+                        FROM base_bestqi_supplier_bind_ec be2
+                        INNER JOIN base_bestqi_supplier bs2 ON be2.bestqi_suppliper_id = bs2.id AND bs2.is_deleted = 0
+                        INNER JOIN base_bestqi_supplier_bind_pay_company bpc ON bs2.id = bpc.bestqi_suppliper_id AND bpc.is_deleted = 0
+                        INNER JOIN base_bestqi_supplier_company bc ON bpc.bestqi_suppliper_company_id = bc.id AND bc.is_deleted = 0
+                        WHERE be2.base_supplier_id = s.id
+                          AND be2.is_deleted = 0
+                          AND bc.name LIKE CONCAT('%', #{query.searchValue}, '%')
+                    )
+                </when>
+                
+                <!-- 主要所属公司-模糊搜索（通过付款公司关联表） -->
+                <when test="query.searchField == 'MAIN_COMPANY_LIKE'">
+                    AND EXISTS (
+                        SELECT 1 
+                        FROM base_bestqi_supplier_bind_ec be2
+                        INNER JOIN base_bestqi_supplier bs2 ON be2.bestqi_suppliper_id = bs2.id AND bs2.is_deleted = 0
+                        INNER JOIN base_bestqi_supplier_bind_pay_company bpc ON bs2.id = bpc.bestqi_suppliper_id AND bpc.is_deleted = 0
+                        INNER JOIN base_bestqi_supplier_company bc ON bpc.bestqi_suppliper_company_id = bc.id AND bc.is_deleted = 0
+                        WHERE be2.base_supplier_id = s.id
+                          AND be2.is_deleted = 0
+                          AND bc.name LIKE CONCAT('%', #{query.searchValue}, '%')
+                    )
+                </when>
+                
+                <!-- 易仓服务商-模糊搜索 -->
+                <when test="query.searchField == 'EC_SUPPLIER_LIKE'">
+                    AND (
+                        s.sp_code LIKE CONCAT('%', #{query.searchValue}, '%')
+                        OR s.sp_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                    )
+                </when>
+                
+                <!-- 易仓服务商代码-精准搜索 -->
+                <when test="query.searchField == 'EC_SUPPLIER_CODE_EXACT'">
+                    AND s.sp_code = #{query.searchValue}
+                </when>
+            </choose>
+        </if>
+        
+        <!-- 排序 -->
+        <choose>
+            <when test="query.column != null and query.column != '' and query.order != null and query.order != ''">
+                ORDER BY s.${query.column} ${query.order}
+            </when>
+            <otherwise>
+                ORDER BY s.updated_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 
+        查询服务商列表（用于服务商渠道管理页面-左侧服务商列表）
+        
+        业务说明：
+        1. 查询base_supplier表的服务商数据
+        2. 用于服务商渠道管理页面的左侧服务商列表
+        3. 模糊搜索：服务商、渠道、运输方式名称或代码
+        4. 支持通过渠道、运输方式、承运商等筛选服务商
+        
+        查询逻辑：
+        1. 如果搜索条件是服务商相关：直接查询服务商表
+        2. 如果搜索条件是渠道/运输方式/承运商相关：通过EXISTS关联相应的表进行筛选
+        3. 例如：搜索"渠道名称=行云"，返回所有拥有"行云"渠道的服务商
+        
+        性能优化：
+        1. 使用EXISTS子查询，避免DISTINCT去重带来的性能损耗
+        2. 只在必要时关联其他表
+        3. 建议在以下字段添加索引：
+           - base_supplier.status, is_deleted
+           - base_supplier_shipping_method_relation.supplier_id, shipping_method_id
+           - base_shipping_method.sc_code, sc_name, sm_code, sm_name
+           - base_carrier.code, cn_name, en_name
+    -->
+    <select id="querySupplierList" resultMap="SupplierListResultMap">
+        SELECT
+            s.id,
+            s.refrence_id,
+            s.sp_code,
+            s.sp_name,
+            s.status,
+            s.source_platform,
+            s.created_time,
+            s.updated_time,
+            s.created_by,
+            s.updated_by,
+            s.is_deleted,
+            bs.full_name AS bestqi_supplier_name
+        FROM base_supplier s
+        LEFT JOIN base_bestqi_supplier_bind_ec be ON s.id = be.base_supplier_id AND be.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier bs ON be.bestqi_suppliper_id = bs.id AND bs.is_deleted = 0
+        WHERE s.is_deleted = 0
+        
+        <!-- 服务商状态筛选 -->
+        <if test="query.supplierStatus != null">
+            AND s.status = #{query.supplierStatus}
+        </if>
+        
+        <!-- 搜索条件（用于服务商渠道列表） -->
+        <if test="query.searchField != null and query.searchValue != null and query.searchValue != ''">
+            <choose>
+                <!-- 模糊搜索：服务商、渠道、运输方式名称或代码 -->
+                <when test="query.searchField == 'FUZZY_SEARCH'">
+                    AND (
+                        -- 易仓服务商搜索
+                        s.sp_code LIKE CONCAT('%', #{query.searchValue}, '%')
+                        OR s.sp_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                        -- 渠道搜索（通过关联表查询该服务商的渠道）
+                        OR EXISTS (
+                            SELECT 1 
+                            FROM base_supplier_shipping_method_relation ssr
+                            INNER JOIN base_shipping_method sm ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+                            WHERE ssr.supplier_id = s.id
+                              AND (
+                                  sm.sc_code LIKE CONCAT('%', #{query.searchValue}, '%')
+                                  OR sm.sc_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                                  OR sm.sc_short_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                              )
+                        )
+                        -- 运输方式搜索（通过关联表查询该服务商的运输方式）
+                        OR EXISTS (
+                            SELECT 1 
+                            FROM base_supplier_shipping_method_relation ssr
+                            INNER JOIN base_shipping_method sm ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+                            WHERE ssr.supplier_id = s.id
+                              AND (
+                                  sm.sm_code LIKE CONCAT('%', #{query.searchValue}, '%')
+                                  OR sm.sm_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                                  OR sm.sm_name_cn LIKE CONCAT('%', #{query.searchValue}, '%')
+                              )
+                        )
+                    )
+                </when>
+                
+                <!-- 服务商-精准搜索 -->
+                <when test="query.searchField == 'SUPPLIER_EXACT'">
+                    AND (
+                        s.sp_code = #{query.searchValue}
+                        OR s.sp_name = #{query.searchValue}
+                    )
+                </when>
+                
+                <!-- 服务商-模糊搜索 -->
+                <when test="query.searchField == 'SUPPLIER_LIKE'">
+                    AND (
+                        s.sp_code LIKE CONCAT('%', #{query.searchValue}, '%')
+                        OR s.sp_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                    )
+                </when>
+                
+                <!-- 服务商渠道名称-精准搜索 -->
+                <when test="query.searchField == 'CHANNEL_NAME_EXACT'">
+                    AND EXISTS (
+                        SELECT 1 
+                        FROM base_supplier_shipping_method_relation ssr
+                        INNER JOIN base_shipping_method sm ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+                        WHERE ssr.supplier_id = s.id
+                          AND (
+                              sm.sc_code = #{query.searchValue}
+                              OR sm.sc_name = #{query.searchValue}
+                              OR sm.sc_short_name = #{query.searchValue}
+                          )
+                    )
+                </when>
+                
+                <!-- 服务商渠道名称-模糊搜索 -->
+                <when test="query.searchField == 'CHANNEL_NAME_LIKE'">
+                    AND EXISTS (
+                        SELECT 1 
+                        FROM base_supplier_shipping_method_relation ssr
+                        INNER JOIN base_shipping_method sm ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+                        WHERE ssr.supplier_id = s.id
+                          AND (
+                              sm.sc_code LIKE CONCAT('%', #{query.searchValue}, '%')
+                              OR sm.sc_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                              OR sm.sc_short_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                          )
+                    )
+                </when>
+                
+                <!-- 易仓运输方式名称-精准搜索 -->
+                <when test="query.searchField == 'SHIPPING_METHOD_NAME_EXACT'">
+                    AND EXISTS (
+                        SELECT 1 
+                        FROM base_supplier_shipping_method_relation ssr
+                        INNER JOIN base_shipping_method sm ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+                        WHERE ssr.supplier_id = s.id
+                          AND (
+                              sm.sm_code = #{query.searchValue}
+                              OR sm.sm_name = #{query.searchValue}
+                              OR sm.sm_name_cn = #{query.searchValue}
+                          )
+                    )
+                </when>
+                
+                <!-- 易仓运输方式名称-模糊搜索 -->
+                <when test="query.searchField == 'SHIPPING_METHOD_NAME_LIKE'">
+                    AND EXISTS (
+                        SELECT 1 
+                        FROM base_supplier_shipping_method_relation ssr
+                        INNER JOIN base_shipping_method sm ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+                        WHERE ssr.supplier_id = s.id
+                          AND (
+                              sm.sm_code LIKE CONCAT('%', #{query.searchValue}, '%')
+                              OR sm.sm_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                              OR sm.sm_name_cn LIKE CONCAT('%', #{query.searchValue}, '%')
+                          )
+                    )
+                </when>
+                
+                <!-- 倍思奇承运商-精准搜索 -->
+                <when test="query.searchField == 'CARRIER_EXACT'">
+                    AND EXISTS (
+                        SELECT 1 
+                        FROM base_supplier_shipping_method_relation ssr
+                        INNER JOIN base_shipping_method sm ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+                        INNER JOIN base_carrier c ON sm.carrier_id = c.id AND c.is_deleted = 0
+                        WHERE ssr.supplier_id = s.id
+                          AND (
+                              c.code = #{query.searchValue}
+                              OR c.cn_name = #{query.searchValue}
+                              OR c.en_name = #{query.searchValue}
+                          )
+                    )
+                </when>
+                
+                <!-- 倍思奇承运商-模糊搜索 -->
+                <when test="query.searchField == 'CARRIER_LIKE'">
+                    AND EXISTS (
+                        SELECT 1 
+                        FROM base_supplier_shipping_method_relation ssr
+                        INNER JOIN base_shipping_method sm ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+                        INNER JOIN base_carrier c ON sm.carrier_id = c.id AND c.is_deleted = 0
+                        WHERE ssr.supplier_id = s.id
+                          AND (
+                              c.code LIKE CONCAT('%', #{query.searchValue}, '%')
+                              OR c.cn_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                              OR c.en_name LIKE CONCAT('%', #{query.searchValue}, '%')
+                          )
+                    )
+                </when>
+                
+            </choose>
+        </if>
+        
+        <!-- 渠道状态筛选（筛选拥有指定状态渠道的服务商）（通过关联表查询） -->
+        <if test="query.channelStatus != null">
+            AND EXISTS (
+                SELECT 1 
+                FROM base_supplier_shipping_method_relation ssr
+                INNER JOIN base_shipping_method sm ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+                WHERE ssr.supplier_id = s.id
+                  AND sm.status = #{query.channelStatus}
+            )
+        </if>
+        
+        <!-- 仓库名称筛选（筛选拥有指定仓库渠道的服务商）（通过关联表查询） -->
+        <if test="query.warehouseName != null and query.warehouseName != ''">
+            AND EXISTS (
+                SELECT 1 
+                FROM base_supplier_shipping_method_relation ssr
+                INNER JOIN base_shipping_method sm ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+                INNER JOIN base_warehouse_shipping_method_relation wsr ON sm.id = wsr.shipping_method_id AND wsr.is_deleted = 0
+                INNER JOIN base_warehouse w ON wsr.warehouse_id = w.id AND w.is_deleted = 0
+                WHERE ssr.supplier_id = s.id
+                  AND w.warehouse_desc LIKE CONCAT('%', #{query.warehouseName}, '%')
+            )
+        </if>
+        
+        <!-- 仓库代码筛选（筛选拥有指定仓库渠道的服务商）（通过关联表查询） -->
+        <if test="query.warehouseCode != null and query.warehouseCode != ''">
+            AND EXISTS (
+                SELECT 1 
+                FROM base_supplier_shipping_method_relation ssr
+                INNER JOIN base_shipping_method sm ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+                INNER JOIN base_warehouse_shipping_method_relation wsr ON sm.id = wsr.shipping_method_id AND wsr.is_deleted = 0
+                INNER JOIN base_warehouse w ON wsr.warehouse_id = w.id AND w.is_deleted = 0
+                WHERE ssr.supplier_id = s.id
+                  AND w.warehouse_code LIKE CONCAT('%', #{query.warehouseCode}, '%')
+            )
+        </if>
+        
+        <!-- 排序 -->
+        <choose>
+            <when test="query.column != null and query.column != '' and query.order != null and query.order != ''">
+                ORDER BY s.${query.column} ${query.order}
+            </when>
+            <otherwise>
+                ORDER BY s.updated_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 
+        通过渠道ID查询关联的服务商信息
+        
+        业务说明：
+        通过 base_supplier_shipping_method_relation 关联表，
+        根据 shipping_method_id 查询对应的供应商信息
+        同时关联倍思奇服务商信息，用于记录操作日志的业务ID
+        
+        关联关系：
+        1. base_supplier_shipping_method_relation (通过 shipping_method_id 关联渠道)
+        2. base_bestqi_supplier_bind_ec (关联倍思奇服务商绑定关系)
+        3. base_bestqi_supplier (倍思奇服务商表)
+        
+        使用场景：
+        1. updateCarrier - 更新承运商时记录操作日志
+        2. updateReturnRate - 更新退货费倍数时记录操作日志
+    -->
+    <select id="selectByShippingMethodId" resultMap="SupplierWithBestqiResultMap">
+        SELECT
+            s.id,
+            s.refrence_id,
+            s.sp_code,
+            s.sp_name,
+            s.status,
+            s.source_platform,
+            s.created_time,
+            s.updated_time,
+            s.created_by,
+            s.updated_by,
+            s.is_deleted,
+            bs.id AS bestqi_supplier_id,
+            bs.code AS bestqi_supplier_code,
+            bs.full_name AS bestqi_supplier_name,
+            sm.sm_code,
+            sm.sm_name_cn
+        FROM base_supplier s
+        INNER JOIN base_supplier_shipping_method_relation ssr 
+            ON s.id = ssr.supplier_id
+        LEFT JOIN base_bestqi_supplier_bind_ec be 
+            ON s.id = be.base_supplier_id AND be.is_deleted = 0
+        LEFT JOIN base_bestqi_supplier bs 
+            ON be.bestqi_suppliper_id = bs.id AND bs.is_deleted = 0
+        LEFT JOIN base_shipping_method sm
+            ON ssr.shipping_method_id = sm.id AND sm.is_deleted = 0
+        WHERE ssr.shipping_method_id = #{shippingMethodId}
+          AND s.id = #{spId}
+          AND s.is_deleted = 0
+        LIMIT 1
+    </select>
+
+</mapper>
+

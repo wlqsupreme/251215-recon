@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.base.modules.warehouse.mapper.BaseWarehouseFcCodeMapper">
+
+    <resultMap id="BaseResultMap" type="org.bsq.tms.base.modules.warehouse.domain.entity.BaseWarehouseFcCode">
+            <id property="id" column="id" />
+            <result property="internalId" column="internal_id" />
+            <result property="fcCode" column="fc_code" />
+            <result property="warehouseCode" column="warehouse_code" />
+            <result property="ultimateConsignee" column="ultimate_consignee" />
+            <result property="addr" column="addr" />
+            <result property="streetNo" column="street_no" />
+            <result property="district" column="district" />
+            <result property="city" column="city" />
+            <result property="stateProvince" column="state_province" />
+            <result property="country" column="country" />
+            <result property="postalCode" column="postal_code" />
+            <result property="suggestedPort" column="suggested_port" />
+            <result property="createdTime" column="created_time" />
+            <result property="updatedTime" column="updated_time" />
+            <result property="createdBy" column="created_by" />
+            <result property="updatedBy" column="updated_by" />
+            <result property="sourceCreatedTime" column="source_created_time" />
+            <result property="sourceUpdatedTime" column="source_updated_time" />
+            <result property="isDeleted" column="is_deleted" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,internal_id,fc_code,warehouse_code,ultimate_consignee,addr,
+        street_no,district,city,state_province,country,
+        postal_code,suggested_port,created_time,updated_time,created_by,
+        updated_by,source_created_time,source_updated_time,is_deleted
+    </sql>
+</mapper>

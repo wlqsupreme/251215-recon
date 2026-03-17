@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.bsq.tms.fee.modules.accrual.mapper.FeeWaitingAccrualDetailMapper">
+    <sql id="queryListWhereCondition">
+        <where>
+            <if test="request.startTime != null">
+                AND d.billing_date &gt;= #{request.startTime}
+            </if>
+            <if test="request.endTime != null">
+                AND d.billing_date &lt;= #{request.endTime}
+            </if>
+            <if test="request.warehouseCodes != null and request.warehouseCodes.size() > 0">
+                AND d.warehouse_code IN
+                <foreach collection="request.warehouseCodes" item="code" open="(" separator="," close=")">
+                    #{code}
+                </foreach>
+            </if>
+            <if test="request.countries != null and request.countries.size() > 0">
+                AND d.country IN
+                <foreach collection="request.countries" item="country" open="(" separator="," close=")">
+                    #{country}
+                </foreach>
+            </if>
+            <if test="request.serviceProviders != null and request.serviceProviders.size() > 0">
+                AND d.service_provider IN
+                <foreach collection="request.serviceProviders" item="provider" open="(" separator="," close=")">
+                    #{provider}
+                </foreach>
+            </if>
+            <if test="request.channels != null and request.channels.size() > 0">
+                AND d.channel IN
+                <foreach collection="request.channels" item="channel" open="(" separator="," close=")">
+                    #{channel}
+                </foreach>
+            </if>
+            <if test="request.shopCodes != null and request.shopCodes.size() > 0">
+                AND d.shop_code IN
+                <foreach collection="request.shopCodes" item="shopCode" open="(" separator="," close=")">
+                    #{shopCode}
+                </foreach>
+            </if>
+            <!-- 业务类型查询 -->
+            <if test="request.bizTypeLevel1List != null and request.bizTypeLevel1List.size() > 0">
+                AND d.biz_type_level1 IN
+                <foreach collection="request.bizTypeLevel1List" item="level1" open="(" separator="," close=")">
+                    #{level1}
+                </foreach>
+            </if>
+            <if test="request.bizTypeLevel2List != null and request.bizTypeLevel2List.size() > 0">
+                AND d.biz_type_level2 IN
+                <foreach collection="request.bizTypeLevel2List" item="level2" open="(" separator="," close=")">
+                    #{level2}
+                </foreach>
+            </if>
+            <if test="request.bizTypeLevel3List != null and request.bizTypeLevel3List.size() > 0">
+                AND ((d.biz_type_level3 IN
+                <foreach collection="request.bizTypeLevel3List" item="level3" open="(" separator="," close=")">
+                    #{level3}
+                </foreach>)
+                or (d.biz_type_level2 IN
+                <foreach collection="request.bizTypeLevel3List" item="level2" open="(" separator="," close=")">
+                    #{level2}
+                </foreach>)
+                or (d.biz_type_level1 IN
+                <foreach collection="request.bizTypeLevel3List" item="level1" open="(" separator="," close=")">
+                    #{level1}
+                </foreach>))
+            </if>
+            <!-- 费用类型查询 -->
+            <if test="request.feeTypeLevel3List != null and request.feeTypeLevel3List.size() > 0">
+                AND ((d.fee_type_level3 IN
+                <foreach collection="request.feeTypeLevel3List" item="level3Type" open="(" separator="," close=")">
+                    #{level3Type}
+                </foreach>)
+                or (d.fee_type_level2 IN
+                <foreach collection="request.feeTypeLevel3List" item="level2Type" open="(" separator="," close=")">
+                    #{level2Type}
+                </foreach>)
+                or (d.fee_type_level1 IN
+                <foreach collection="request.feeTypeLevel3List" item="level1Type" open="(" separator="," close=")">
+                    #{level1Type}
+                </foreach>))
+            </if>
+            <!-- 精确匹配字段 -->
+            <if test="request.overseasSku != null and request.overseasSku != ''">
+                AND d.overseas_sku = #{request.overseasSku}
+            </if>
+            <if test="request.itemCode != null and request.itemCode != ''">
+                AND d.item_code = #{request.itemCode}
+            </if>
+            <if test="request.model != null and request.model != ''">
+                AND d.model = #{request.model}
+            </if>
+            <if test="request.businessCodeList != null and request.businessCodeList.size() > 0">
+                and s.business_code in
+                <foreach collection="request.businessCodeList" item="businessCode" open="(" separator="," close=")">
+                    #{businessCode}
+                </foreach>
+            </if>
+            <if test="request.overseasOrderNoList != null and request.overseasOrderNoList.size() > 0">
+                and d.overseas_order_no in
+                <foreach collection="request.overseasOrderNoList" item="overseasOrderNo" open="(" separator="," close=")">
+                    #{overseasOrderNo}
+                </foreach>
+            </if>
+            <if test="request.platformOrderNoList != null and request.platformOrderNoList.size() > 0">
+                and d.platform_order_no in
+                <foreach collection="request.platformOrderNoList" item="platformOrderNo" open="(" separator="," close=")">
+                    #{platformOrderNo}
+                </foreach>
+            </if>
+            <if test="request.statusList != null and request.statusList.size() > 0">
+                AND s.status IN
+                <foreach collection="request.statusList" item="status" open="(" separator="," close=")">
+                    #{status}
+                </foreach>
+            </if>
+            <if test="request.issueType != null and request.issueType.size() > 0">
+                AND s.issue_type IN
+                <foreach collection="request.issueType" item="type" open="(" close=")" separator=",">
+                    #{type}
+                </foreach>
+            </if>
+        </where>
+    </sql>
+    <sql id="queryListSQL">
+        SELECT
+        d.detail_id AS detailId,
+        d.accrual_id AS accrualId,
+        d.task_id AS taskId,
+        d.source_type AS sourceType,
+        d.source_doc_no AS sourceDocNo,
+        d.source_detail_id AS sourceDetailId,
+        d.country AS country,
+        d.pay_company AS payCompany,
+        d.service_provider AS serviceProvider,
+        d.warehouse_code AS warehouseCode,
+        d.warehouse_name AS warehouseName,
+        d.shop_code AS shopCode,
+        d.channel AS channel,
+        d.biz_type_level1 AS bizTypeLevel1,
+        d.biz_type_level2 AS bizTypeLevel2,
+        d.biz_type_level3 AS bizTypeLevel3,
+        d.carrier AS carrier,
+        d.transport_mode AS transportMode,
+        d.transport_channel AS transportChannel,
+        d.system_outbound_no AS systemOutboundNo,
+        s.business_code AS businessCode,
+        d.overseas_order_no AS overseasOrderNo,
+        d.platform_order_no AS platformOrderNo,
+        d.overseas_sku AS overseasSku,
+        d.item_code AS itemCode,
+        d.model AS model,
+        d.quantity AS quantity,
+        d.order_quantity AS orderQuantity,
+        d.rent_age AS rentAge,
+        d.rent_age_bucket AS rentAgeBucket,
+        d.volume_cbm AS volumeCbm,
+        d.weight_kg AS weightKg,
+        d.rate_standard AS rateStandard,
+        d.fee_type_level1 AS feeTypeLevel1,
+        d.fee_type_level2 AS feeTypeLevel2,
+        d.fee_type_level3 AS feeTypeLevel3,
+        d.fee_dimension AS feeDimension,
+        d.unit_price AS unitPrice,
+        d.amount AS amount,
+        d.price_table_id AS priceTableId,
+        d.calc_formula AS calcFormula,
+        d.currency AS currency,
+        d.zone_code AS zoneCode,
+        d.container_count AS containerCount,
+        d.container_type AS containerType,
+        d.tracking_no AS trackingNo,
+        d.product_label AS productLabel,
+        d.outer_label AS outerLabel,
+        d.pallet_label AS palletLabel,
+        d.overlength_pallet_label AS overLengthPalletLabel,
+        d.box_count AS boxCount,
+        d.sku_count AS skuCount,
+        d.overseas_outbound_time AS overseasOutboundTime,
+        d.payment_time AS paymentTime,
+        d.updated_time AS updatedTime,
+        d.wms_created_time AS wmsCreatedTime,
+        d.receipt_time AS receiptTime,
+        d.total_product_label AS totalProductLabel,
+        d.total_outer_label AS totalOuterLabel,
+        d.total_pallet_label AS totalPalletLabel,
+        d.all_pallet_count AS allPalletCount,
+        d.pallet_count AS palletCount,
+        d.extra_pallet_count AS extraPalletCount,
+        d.all_label_count AS allLabelCount,
+        d.issue_flag AS issueFlag,
+        d.issue_type AS issueType,
+        d.fc_code AS fcCode,
+        d.isa AS isa,
+        s.billing_date AS billingDate,
+        s.status AS status,
+        s.total_amount AS totalAmount,
+        s.rule_version AS ruleVersion,
+        s.calc_time AS calcTime,
+        s.remark AS remark
+        FROM fee_waiting_accrual_detail d
+        LEFT JOIN fee_waiting_accrual_snapshot s ON d.accrual_id = s.id
+    </sql>
+
+    <select id="pageDetailList" resultType="org.bsq.tms.fee.modules.accrual.domain.vo.AccrualDetailListVO">
+        <include refid="queryListSQL"/>
+        <include refid="queryListWhereCondition"/>
+        ORDER BY d.billing_date
+        <if test="request.order != null and request.order.equalsIgnoreCase('asc')">ASC</if>
+        <if test="request.order == null or !request.order.equalsIgnoreCase('asc')">DESC</if>
+    </select>
+
+    <select id="getStatistics" resultType="org.bsq.tms.fee.modules.accrual.domain.vo.AccrualStatisticsVO">
+        SELECT
+        COALESCE(SUM(d.quantity), 0) AS totalQuantity,
+        COALESCE(SUM(d.amount), 0) AS totalAmount,
+        COALESCE(SUM(d.order_quantity), 0) AS totalOrderQuantity
+        FROM fee_waiting_accrual_detail d
+        LEFT JOIN fee_waiting_accrual_snapshot s ON d.accrual_id = s.id
+        <include refid="queryListWhereCondition"/>
+    </select>
+
+    <select id="listDetailForExport" resultType="org.bsq.tms.fee.modules.accrual.domain.vo.AccrualDetailListVO">
+        <include refid="queryListSQL"/>
+        <include refid="queryListWhereCondition"/>
+        <if test="request.lastId != null">
+            AND d.detail_id &gt; #{request.lastId}
+        </if>
+        ORDER BY d.detail_id ASC
+        LIMIT #{request.pageSize}
+    </select>
+</mapper>
